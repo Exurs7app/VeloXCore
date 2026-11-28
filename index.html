@@ -24,8 +24,15 @@
     if (u && u <= Date.now()) { try { LS.removeItem(BLOCK_KEY); LS.removeItem(CNT_KEY); } catch (e) {} return false; }
     return u > Date.now();
   }
-  function block(until) { setv(BLOCK_KEY, until || (Date.now() + BLOCK_MS)); }
-  function blockObj() { return { ok: false, status: 'error', error: 'device_blocked', blocked: true, attemptsLeft: 0, blockedUntil: num(BLOCK_KEY), message: BLOCK_MSG }; }
+  function block(until) { setv(BLOCK_KEY, Math.max(Number(until) || 0, num(BLOCK_KEY)) || (Date.now() + BLOCK_MS)); }
+  // v8: نص الوقت المتبقي للحظر (يُحسب من وقت الانتهاء المحفوظ، فلا يتأثر بإغلاق التطبيق)
+  function remainText() {
+    var ms = Math.max(0, num(BLOCK_KEY) - Date.now()), h = Math.floor(ms / 36e5), m = Math.ceil((ms % 36e5) / 6e4);
+    if (m === 60) { h++; m = 0; }
+    return isEnglish() ? ' Time remaining: ' + h + 'h ' + m + 'm.' : ' الوقت المتبقي: ' + h + ' ساعة و ' + m + ' دقيقة.';
+  }
+  function blockMsg() { return BLOCK_MSG + remainText(); }
+  function blockObj() { return { ok: false, status: 'error', error: 'device_blocked', blocked: true, attemptsLeft: 0, blockedUntil: num(BLOCK_KEY), message: blockMsg() }; }
 
   // إشعار علوي مستقل بنفس تنسيق إشعارات الحماية الحالية.
   function isEnglish() {
@@ -113,7 +120,7 @@
       // لا نعدّل data.message: رسالة السيرفر تبقى مستقلة أسفل الحقل.
       toast(WARN_MSG, false); shown = true;
     }
-    if (!data) { if (blocked()) toast(BLOCK_MSG, true); }
+    if (!data) { if (blocked()) toast(blockMsg(), true); }
     return data;
   }
   function jsonRes(o) { return new Response(JSON.stringify(o), { status: 200, headers: { 'Content-Type': 'application/json' } }); }
