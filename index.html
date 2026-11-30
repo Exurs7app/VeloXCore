@@ -3434,6 +3434,37 @@ document.addEventListener("click",function(e){var t=e.target;if(t&&t.closest&&t.
 window.addEventListener("storage",langChk);setInterval(langChk,800);run();}catch(e){}}
 if(document.body)init();else document.addEventListener("DOMContentLoaded",init);
 }catch(e){}})();</script>
+<style id="ks-google-loading-style">
+#ks-google-loading {
+  --ks-loading-backdrop: oklch(.12 .015 300 / .66);
+  --ks-loading-track: oklch(.96 .008 315 / .18);
+  --ks-loading-accent: oklch(.72 .23 320);
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  display: grid;
+  place-items: center;
+  background: var(--ks-loading-backdrop);
+  backdrop-filter: blur(5px);
+  touch-action: none;
+  overscroll-behavior: none;
+  cursor: progress;
+}
+#ks-google-loading .ks-google-loading-ring {
+  width: 48px;
+  height: 48px;
+  box-sizing: border-box;
+  border: 3px solid var(--ks-loading-track);
+  border-top-color: var(--ks-loading-accent);
+  border-right-color: var(--ks-loading-accent);
+  border-radius: 50%;
+  animation: ks-google-loading-turn .85s linear infinite;
+}
+@keyframes ks-google-loading-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  #ks-google-loading .ks-google-loading-ring { animation: none; }
+}
+</style>
 <!-- KS Google Sign-In (addition) -->
 <script>
 (function () {
@@ -3476,10 +3507,67 @@ if(document.body)init();else document.addEventListener("DOMContentLoaded",init);
     return r;
   }
 
+  // Separate processing from account selection: never cover Google's account picker.
+  var loading = false, sessionWatch = null, sessionTimer = null;
+  var inertNodes = [], previousFocus = null;
+
+  function showLoading() {
+    if (loading) return;
+    loading = true;
+    previousFocus = document.activeElement;
+    var screen = document.createElement('div');
+    screen.id = 'ks-google-loading';
+    screen.setAttribute('role', 'status');
+    screen.setAttribute('aria-live', 'polite');
+    screen.setAttribute('aria-label', isEnglish() ? 'Completing sign-in' : 'جارٍ إكمال تسجيل الدخول');
+    screen.tabIndex = -1;
+    var ring = document.createElement('span');
+    ring.className = 'ks-google-loading-ring';
+    ring.setAttribute('aria-hidden', 'true');
+    screen.appendChild(ring);
+    document.body.appendChild(screen);
+    screen.focus({ preventScroll: true });
+    ['root', 'ks-auth-overlay'].forEach(function (id) {
+      var node = document.getElementById(id);
+      if (node && !node.inert) { node.inert = true; inertNodes.push(node); }
+    });
+  }
+
+  function hideLoading() {
+    loading = false;
+    if (sessionWatch) { sessionWatch.disconnect(); sessionWatch = null; }
+    if (sessionTimer) { clearTimeout(sessionTimer); sessionTimer = null; }
+    var screen = document.getElementById('ks-google-loading');
+    if (screen) screen.remove();
+    inertNodes.forEach(function (node) { node.inert = false; });
+    inertNodes = [];
+    if (previousFocus && previousFocus.isConnected && typeof previousFocus.focus === 'function') {
+      previousFocus.focus({ preventScroll: true });
+    }
+    previousFocus = null;
+  }
+
   function setBusy(on) {
     busy = on;
+    if (!on) hideLoading();
     var bs = document.querySelectorAll('#ks-auth-overlay .ks-google-btn');
     for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-busy', on ? 'true' : 'false');
+  }
+
+  function waitForSession(data) {
+    function check() {
+      var overlay = document.getElementById('ks-auth-overlay');
+      var hidden = !overlay || overlay.hidden || getComputedStyle(overlay).display === 'none' ||
+        getComputedStyle(overlay).visibility === 'hidden';
+      if (hidden) { setBusy(false); toast(data.message || txt().ok, 'success'); return; }
+      var error = document.getElementById('ka-error');
+      if (error && error.textContent.trim()) { setBusy(false); return; }
+    }
+    sessionWatch = new MutationObserver(check);
+    sessionWatch.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true });
+    // Matches the existing one-shot session bridge lifetime; release the UI if it cannot finish.
+    sessionTimer = setTimeout(function () { setBusy(false); toast(txt().fail, 'danger'); }, 15000);
+    check();
   }
 
   function setVal(el, v) {
@@ -3512,6 +3600,9 @@ if(document.body)init();else document.addEventListener("DOMContentLoaded",init);
 
   function onCredential(resp) {
     if (!resp || !resp.credential) { setBusy(false); return; }
+    if (loading) return;
+    setBusy(true);
+    showLoading();
     var payload = { action: 'googleLogin', credential: resp.credential, ref: getRef() };
     try { var dev = LS.getItem('deviceId'); if (dev) payload.deviceId = dev; } catch (e) {}
     window.fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
@@ -3520,7 +3611,7 @@ if(document.body)init();else document.addEventListener("DOMContentLoaded",init);
         if (data && (data.ok === true || data.status === 'success')) {
           if (!applySession(data)) throw new Error('no_form');
           try { LS.removeItem('pendingReferralCode'); } catch (e) {}
-          setTimeout(function () { toast(data.message || txt().ok, 'success'); setBusy(false); }, 600);
+          waitForSession(data);
         } else {
           setBusy(false);
           toast((data && data.message) || txt().fail, 'danger');
