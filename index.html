@@ -3763,5 +3763,10 @@ body:has(#ks-google-loading) .ks-google-btn[aria-busy="true"]::after {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 </script>
+<script>/* VeloXCore: register service worker for fast launch + offline shell */
+(function(){try{if(!('serviceWorker' in navigator))return;var h=location.hostname;if(h==='localhost'||/lovable/.test(h))return;
+var r=function(){navigator.serviceWorker.register('./veloxcore-sw.js').catch(function(){});};
+if(document.readyState==='complete')r();else window.addEventListener('load',r);}catch(e){}})();
+</script>
 </body>
 </html>
