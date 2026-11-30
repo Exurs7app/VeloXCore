@@ -3436,33 +3436,61 @@ if(document.body)init();else document.addEventListener("DOMContentLoaded",init);
 }catch(e){}})();</script>
 <style id="ks-google-loading-style">
 #ks-google-loading {
-  --ks-loading-backdrop: oklch(.12 .015 300 / .66);
-  --ks-loading-track: oklch(.96 .008 315 / .18);
+  --ks-loading-backdrop: oklch(.12 .015 300 / .38);
+  --ks-loading-track: oklch(.96 .008 315 / .16);
   --ks-loading-accent: oklch(.72 .23 320);
   position: fixed;
   inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
   z-index: 2147483646;
   display: grid;
   place-items: center;
   background: var(--ks-loading-backdrop);
-  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
   touch-action: none;
   overscroll-behavior: none;
   cursor: progress;
+  animation: ks-google-loading-in .22s ease-out both;
 }
 #ks-google-loading .ks-google-loading-ring {
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   box-sizing: border-box;
-  border: 3px solid var(--ks-loading-track);
+  border: 2.5px solid var(--ks-loading-track);
   border-top-color: var(--ks-loading-accent);
   border-right-color: var(--ks-loading-accent);
   border-radius: 50%;
+  filter: drop-shadow(0 0 10px oklch(.72 .23 320 / .45));
+  animation: ks-google-loading-turn .85s linear infinite, ks-google-loading-pop .26s ease-out both;
+}
+.ks-google-btn { position: relative; }
+body:has(#ks-google-loading) .ks-google-btn[aria-busy="true"],
+body:has(#ks-google-loading) #ks-auth-overlay .ka-btn.ks-google-btn[aria-busy="true"] { opacity: .8; }
+body:has(#ks-google-loading) .ks-google-btn[aria-busy="true"]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 16px;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  box-sizing: border-box;
+  border: 2px solid oklch(.96 .008 315 / .2);
+  border-top-color: oklch(.72 .23 320);
+  border-right-color: oklch(.72 .23 320);
+  border-radius: 50%;
+  pointer-events: none;
   animation: ks-google-loading-turn .85s linear infinite;
 }
 @keyframes ks-google-loading-turn { to { transform: rotate(360deg); } }
+@keyframes ks-google-loading-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ks-google-loading-pop { from { scale: .85; opacity: 0; } to { scale: 1; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  #ks-google-loading .ks-google-loading-ring { animation: none; }
+  #ks-google-loading, #ks-google-loading .ks-google-loading-ring,
+  body:has(#ks-google-loading) .ks-google-btn[aria-busy="true"]::after { animation: none; }
 }
 </style>
 <!-- KS Google Sign-In (addition) -->
