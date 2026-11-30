@@ -1,4 +1,29 @@
 <!doctype html><html lang="en" class="dark" translate="no"><head><meta name="google" content="notranslate"/>
+<script>/* VeloXCore: open in external browser when inside social-app in-app browsers */
+(function(){try{
+var ua=navigator.userAgent||"";
+var inApp=/Instagram|FBAN|FBAV|FB_IAB|musical_ly|BytedanceWebview|TikTok|Snapchat|Line\/|Twitter|LinkedInApp/i.test(ua);
+if(!inApp)return;
+if(/android/i.test(ua)){
+if(sessionStorage.getItem("vx_ext_try"))return;
+sessionStorage.setItem("vx_ext_try","1");
+var l=window.location;
+location.replace("intent://"+l.host+l.pathname+l.search+"#Intent;scheme=https;package=com.android.chrome;end");
+}else if(/iPhone|iPad|iPod/i.test(ua)){
+document.addEventListener("DOMContentLoaded",function(){
+var b=document.createElement("div");
+b.setAttribute("dir","rtl");
+b.style.cssText="position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#111;color:#fff;font:14px/1.5 sans-serif;padding:10px 40px 10px 12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.4)";
+b.textContent="لتسجيل الدخول بحساب Google: اضغط على ⋯ أو أيقونة المشاركة ثم اختر «فتح في Safari».";
+var x=document.createElement("span");
+x.textContent="\u2715";
+x.style.cssText="position:absolute;right:12px;top:8px;cursor:pointer;font-size:16px";
+x.onclick=function(){b.remove()};
+b.appendChild(x);document.body.appendChild(b);
+});
+}
+}catch(e){}})();
+</script>
 <script>/* KS Google Sign-In: early one-shot login bridge (addition) */
 (function(){var nf=window.fetch;if(!nf)return;window.__ksGoogleBridge=null;window.fetch=function(input,init){try{var d=window.__ksGoogleBridge;if(d){var url=String(input&&input.url||input),body=init&&typeof init.body==='string'?init.body:'';if(/script\.google(usercontent)?\.com/.test(url)&&/"action"\s*:\s*"login"/.test(body)){window.__ksGoogleBridge=null;return Promise.resolve(new Response(JSON.stringify(d),{status:200,headers:{'Content-Type':'application/json'}}));}}}catch(e){}return nf.apply(this,arguments);};})();
 </script>
