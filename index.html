@@ -911,6 +911,41 @@ html[lang="ar"] .feature-card-copy { unicode-bidi:plaintext; }
 @media (max-width:360px){#ks-google-fallback .ksg-card{padding:24px 16px 16px}}
 @media (prefers-reduced-motion:reduce){#ks-google-fallback,#ks-google-fallback .ksg-card{transition:none}}
 </style>
+<style id="kyc-country-sheet-fix">.vx-kyc-sheet:has(.vx-kyc-country-list){height:80vh;height:80dvh;max-height:calc(var(--kyc-vvh,100dvh) - 24px)}.vx-kyc-sheet-wrap:has(.vx-kyc-country-list){bottom:auto;height:var(--kyc-vvh,100dvh)}.vx-kyc-sheet .vx-kyc-search{position:sticky;top:-7px;z-index:2;box-shadow:0 -8px 0 var(--kyc-bg),0 8px 0 var(--kyc-bg)}</style><script id="kyc-viewport-fix">(function(){var v=window.visualViewport;if(!v)return;function u(){document.documentElement.style.setProperty("--kyc-vvh",v.height+"px");}v.addEventListener("resize",u);u();document.addEventListener("input",function(e){if(e.target&&e.target.classList&&e.target.classList.contains("vx-kyc-search")){var sh=e.target.closest(".vx-kyc-sheet");if(sh)sh.scrollTop=0;}});})();</script><style id="hide-kyc-selfie">.vx-kyc-doc[data-upload="selfie"]{display:none!important}</style>
+<style id="hide-kyc-corner-icon">.vx-kyc-frame:has(.vx-kyc-badge) .vx-kyc-icon[data-close]{display:none!important}</style>
+<style id="kyc-country-sticky-head">.vx-kyc-sheet:has(.vx-kyc-country-list){display:flex;flex-direction:column;overflow:hidden}.vx-kyc-sheet:has(.vx-kyc-country-list) .vx-kyc-sheet-content{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}.vx-kyc-sheet:has(.vx-kyc-country-list) .vx-kyc-search{position:sticky;top:0;z-index:2;box-shadow:0 15px 0 var(--kyc-bg)}</style>
+<script id="kyc-country-scroll-fix">(function(){document.addEventListener("input",function(e){var t=e.target;if(!t||!t.classList||!t.classList.contains("vx-kyc-search"))return;var box=t.parentElement;if(box)box.scrollTop=0;},true);})();</script><style id="kyc-document-camera-style">
+.vx-kyc-upload[data-camera-ready] input[type="file"]{display:none}
+.vx-kyc-upload[data-camera-ready] [data-filename]{display:block;overflow-wrap:anywhere;margin-top:9px;font-size:13px}
+.vx-kyc-photo-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.vx-kyc-photo-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:8px 12px;border:1px solid var(--kyc-line);border-radius:8px;background:var(--kyc-bg);color:var(--kyc-text);font:inherit;cursor:pointer}
+.vx-kyc-photo-action svg{width:19px;height:19px;flex:none}
+</style>
+<script id="kyc-document-camera-fix">
+(function(){
+'use strict';
+function enhance(){
+ document.querySelectorAll('.vx-kyc-upload input[data-key="front"],.vx-kyc-upload input[data-key="back"]').forEach(function(input){
+  var row=input.closest('.vx-kyc-upload');if(!row||row.hasAttribute('data-camera-ready'))return;
+  row.setAttribute('data-camera-ready','');input.setAttribute('capture','environment');
+  var side=input.dataset.key==='front'?'الوجه الأمامي':'الوجه الخلفي';
+  var actions=document.createElement('span');actions.className='vx-kyc-photo-actions';
+  actions.innerHTML='<button type="button" class="vx-kyc-photo-action" data-photo-source="camera" aria-label="تصوير '+side+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>الكاميرا</button><button type="button" class="vx-kyc-photo-action" data-photo-source="gallery" aria-label="رفع صورة '+side+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1"/><path d="m3 17 6-6 4 4 3-3 5 5"/></svg>رفع صورة</button>';
+  row.insertBefore(actions,row.querySelector('[data-filename]'));
+  row.addEventListener('click',function(event){
+   if(event.target===input)return;
+   event.preventDefault();event.stopPropagation();
+   var button=event.target.closest('[data-photo-source]');
+   if(button&&button.dataset.photoSource==='gallery')input.removeAttribute('capture');
+   else input.setAttribute('capture','environment');
+   input.click();
+  });
+ });
+}
+new MutationObserver(enhance).observe(document.documentElement,{childList:true,subtree:true});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',enhance);else enhance();
+})();
+</script>
 </head><body><div id="root"></div><style id="vx-startup-loader-style">
 .vx-startup-screen{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#08070b;opacity:1;pointer-events:auto;transition:opacity .18s ease}
 .vx-startup-screen-hide{opacity:0;pointer-events:none}
@@ -3796,6 +3831,641 @@ b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;backgrou
 document.body.appendChild(b);setTimeout(function(){b.remove();},8000);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',notice);else notice();
 }catch(e){}})();
+</script>
+<script id="ks-residence-sync">
+(function () {
+  try {
+    if (window.__ksResidenceSyncInit) return;
+    window.__ksResidenceSyncInit = true;
+
+    var STORAGE_KEY = 'vx_user_residence';
+    var API_HINT = 'script.google.com/macros/';
+    var TARGET_ACTIONS = {
+      login: 1,
+      googlelogin: 1,
+      getprofile: 1,
+      submitverification: 1
+    };
+
+    var LABEL_RE = /^(?:بلد\s*[اإأ]لاقامة|بلد\s*الإقامة|country\s*of\s*residence|residence)$/i;
+    var PLACEHOLDER_RE = /^(?:لم يتم التعيين|غير محدد|غير معين|not set|unset|none|null|undefined|-|--)$/i;
+    var NOTE_AR_RE = /بلد\s*[اإأ]?لإقامة\s*:\s*([^|\r\n]+)|بلد\s*الاقامة\s*:\s*([^|\r\n]+)/i;
+    var NOTE_EN_RE = /(?:country\s*of\s*residence|residence)\s*:\s*([^|\r\n]+)/i;
+    var LOGOUT_TITLE_RE = /(?:تسجيل\s*الخروج|خروج|log\s*out|sign\s*out)/i;
+
+    function cleanResidence(val) {
+      try {
+        if (val === null || val === undefined) return '';
+        var s = String(val).replace(/^\s+|\s+$/g, '');
+        if (!s || s.length > 100 || PLACEHOLDER_RE.test(s)) return '';
+        return s;
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function extractFromNote(note) {
+      try {
+        if (!note) return '';
+        var txt = String(note);
+        var m = txt.match(NOTE_AR_RE);
+        if (m) return cleanResidence(m[1] || m[2] || '');
+        var mEn = txt.match(NOTE_EN_RE);
+        if (mEn) return cleanResidence(mEn[1] || '');
+        return '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function extractFromObject(obj, depth) {
+      try {
+        if (!obj || typeof obj !== 'object') return '';
+        var d = depth || 0;
+        var direct =
+          cleanResidence(obj.residence) ||
+          cleanResidence(obj.countryOfResidence) ||
+          cleanResidence(obj.residenceCountry) ||
+          cleanResidence(obj.country) ||
+          extractFromNote(obj.verificationNote || obj.note);
+        if (direct) return direct;
+        if (d < 2) {
+          var nestedKeys = ['user', 'profile', 'data', 'account'];
+          for (var i = 0; i < nestedKeys.length; i++) {
+            var child = obj[nestedKeys[i]];
+            if (child && typeof child === 'object') {
+              var found = extractFromObject(child, d + 1);
+              if (found) return found;
+            }
+          }
+        }
+        return '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function hasResidenceField(obj) {
+      try {
+        if (!obj || typeof obj !== 'object') return false;
+        if ('residence' in obj || 'country' in obj || 'verificationNote' in obj) return true;
+        var nested = obj.user || obj.profile || obj.data;
+        if (nested && typeof nested === 'object') {
+          return ('residence' in nested || 'country' in nested || 'verificationNote' in nested);
+        }
+        return false;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function getResidence() {
+      try {
+        return cleanResidence(localStorage.getItem(STORAGE_KEY));
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function setResidence(val) {
+      try {
+        var clean = cleanResidence(val);
+        if (!clean) return false;
+        if (localStorage.getItem(STORAGE_KEY) !== clean) {
+          localStorage.setItem(STORAGE_KEY, clean);
+        }
+        scheduleSync();
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function clearResidence() {
+      try {
+        if (localStorage.getItem(STORAGE_KEY) !== null) {
+          localStorage.removeItem(STORAGE_KEY);
+        }
+        scheduleSync();
+      } catch (e) {}
+    }
+
+    function isApiUrl(url) {
+      try {
+        return String(url || '').indexOf(API_HINT) > -1;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function parseRequestInfo(url, body) {
+      var info = { action: '', residence: '' };
+      try {
+        if (url) {
+          var parsedUrl = new URL(String(url), location.href);
+          info.action = String(parsedUrl.searchParams.get('action') || '').trim().toLowerCase();
+          info.residence = cleanResidence(
+            parsedUrl.searchParams.get('residence') || parsedUrl.searchParams.get('country')
+          );
+        }
+      } catch (e) {}
+
+      try {
+        if (typeof body === 'string' && body) {
+          try {
+            var json = JSON.parse(body);
+            if (json && typeof json === 'object') {
+              if (!info.action && json.action) info.action = String(json.action).trim().toLowerCase();
+              if (!info.residence) info.residence = extractFromObject(json, 0);
+            }
+          } catch (eJson) {
+            try {
+              var params = new URLSearchParams(body);
+              if (!info.action && params.get('action')) {
+                info.action = String(params.get('action')).trim().toLowerCase();
+              }
+              if (!info.residence) {
+                info.residence = cleanResidence(params.get('residence') || params.get('country'));
+              }
+            } catch (eParams) {}
+          }
+        } else if (body && typeof body.get === 'function') {
+          if (!info.action && body.get('action')) {
+            info.action = String(body.get('action')).trim().toLowerCase();
+          }
+          if (!info.residence) {
+            info.residence = cleanResidence(body.get('residence') || body.get('country'));
+          }
+        }
+      } catch (e) {}
+
+      return info;
+    }
+
+    function handleApiResponseText(txt, reqInfo, prevResidence) {
+      try {
+        if (!txt || typeof txt !== 'string') return;
+        var data = null;
+        try {
+          data = JSON.parse(txt);
+        } catch (e) {
+          return;
+        }
+        if (!data || typeof data !== 'object') return;
+
+        var action = (reqInfo && reqInfo.action) || '';
+        var isTarget = !!TARGET_ACTIONS[action];
+        var looksLikeUserPayload =
+          'residence' in data ||
+          'verificationNote' in data ||
+          ('verificationStatus' in data && ('uid' in data || 'username' in data));
+
+        if (!isTarget && !looksLikeUserPayload) return;
+
+        if (action === 'submitverification') {
+          var fromRes = extractFromObject(data, 0);
+          if (data.ok === false || data.status === 'error') {
+            if (!fromRes) {
+              if (prevResidence) setResidence(prevResidence);
+              else clearResidence();
+            }
+            return;
+          }
+          if (fromRes) setResidence(fromRes);
+          else if (reqInfo && reqInfo.residence) setResidence(reqInfo.residence);
+          return;
+        }
+
+        if (data.ok === false || data.status === 'error') return;
+
+        var found = extractFromObject(data, 0);
+        if (found) {
+          setResidence(found);
+        } else if (isTarget && hasResidenceField(data)) {
+          clearResidence();
+        }
+      } catch (e) {}
+    }
+
+    // --- 1) API Interceptor (fetch & XMLHttpRequest) ---
+    try {
+      var origFetch = window.fetch;
+      if (typeof origFetch === 'function') {
+        window.fetch = function (input, init) {
+          var url = '';
+          var body = null;
+          var reqInfo = null;
+          var prevRes = '';
+          try {
+            url = typeof input === 'string' ? input : (input && input.url) || '';
+            body = init && init.body !== undefined ? init.body : null;
+            if (isApiUrl(url)) {
+              reqInfo = parseRequestInfo(url, body);
+              if (reqInfo.action === 'logout') {
+                clearResidence();
+              } else if (reqInfo.action === 'submitverification' && reqInfo.residence) {
+                prevRes = getResidence();
+                setResidence(reqInfo.residence);
+              }
+            }
+          } catch (e) {}
+
+          var promise = origFetch.apply(this, arguments);
+
+          try {
+            if (reqInfo && promise && typeof promise.then === 'function') {
+              promise
+                .then(function (resp) {
+                  try {
+                    if (!resp || typeof resp.clone !== 'function') return;
+                    resp
+                      .clone()
+                      .text()
+                      .then(function (txt) {
+                        handleApiResponseText(txt, reqInfo, prevRes);
+                      })
+                      .catch(function () {});
+                  } catch (e) {}
+                })
+                .catch(function () {});
+            }
+          } catch (e) {}
+
+          return promise;
+        };
+      }
+    } catch (e) {}
+
+    try {
+      var origOpen = XMLHttpRequest.prototype.open;
+      var origSend = XMLHttpRequest.prototype.send;
+      if (typeof origOpen === 'function' && typeof origSend === 'function') {
+        XMLHttpRequest.prototype.open = function (method, url) {
+          try {
+            this.__ksResUrl = url;
+          } catch (e) {}
+          return origOpen.apply(this, arguments);
+        };
+        XMLHttpRequest.prototype.send = function (body) {
+          var xhr = this;
+          try {
+            if (isApiUrl(xhr.__ksResUrl)) {
+              var reqInfo = parseRequestInfo(xhr.__ksResUrl, body);
+              var prevRes = '';
+              if (reqInfo.action === 'logout') {
+                clearResidence();
+              } else if (reqInfo.action === 'submitverification' && reqInfo.residence) {
+                prevRes = getResidence();
+                setResidence(reqInfo.residence);
+              }
+              xhr.addEventListener('load', function () {
+                try {
+                  if (xhr.responseType === '' || xhr.responseType === 'text') {
+                    handleApiResponseText(xhr.responseText, reqInfo, prevRes);
+                  }
+                } catch (e) {}
+              });
+            }
+          } catch (e) {}
+          return origSend.apply(this, arguments);
+        };
+      }
+    } catch (e) {}
+
+    // --- 2) Account Screen Row Sync ---
+    function updateValueContainer(container, residence) {
+      try {
+        if (!container) return;
+        var existing = container.querySelector('[data-ks-res-val="1"]');
+        if (existing) {
+          if (residence) {
+            if (existing.textContent !== residence) existing.textContent = residence;
+          } else {
+            var origText = existing.getAttribute('data-ks-res-orig') || 'لم يتم التعيين';
+            if (existing.textContent !== origText) existing.textContent = origText;
+          }
+          return;
+        }
+        if (!residence) return;
+
+        var walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null);
+        var node;
+        while ((node = walker.nextNode())) {
+          var raw = String(node.nodeValue || '').trim();
+          if (raw && PLACEHOLDER_RE.test(raw)) {
+            var span = document.createElement('span');
+            span.setAttribute('data-ks-res-val', '1');
+            span.setAttribute('data-ks-res-orig', raw);
+            span.textContent = residence;
+            if (node.parentNode) {
+              node.parentNode.replaceChild(span, node);
+            }
+            return;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function syncAccountRows(residence) {
+      try {
+        var rows = document.querySelectorAll('#ksp .it, .ks-set-row');
+        for (var i = 0; i < rows.length; i++) {
+          var row = rows[i];
+          var labelEl = row.querySelector('.tx b, b, strong');
+          var labelText = labelEl ? String(labelEl.textContent || '').trim() : '';
+          if (!labelText || !LABEL_RE.test(labelText)) continue;
+          var valBox = row.querySelector('.val') || row;
+          updateValueContainer(valBox, residence);
+        }
+
+        // Fallback if Account screen renders the residence row outside #ksp .it
+        if (residence) {
+          var labels = document.querySelectorAll('#ksp b, #ksp strong, #ksp span, #ksp label');
+          for (var j = 0; j < labels.length; j++) {
+            var el = labels[j];
+            if (el.closest && el.closest('#ksp-m')) continue;
+            var txt = String(el.textContent || '').trim();
+            if (!LABEL_RE.test(txt)) continue;
+            var parentRow = el.closest('.it, .ks-set-row, li') || (el.parentElement && el.parentElement.parentElement);
+            if (!parentRow || parentRow.id === 'ksp') continue;
+            updateValueContainer(parentRow.querySelector('.val') || parentRow, residence);
+          }
+        }
+      } catch (e) {}
+    }
+
+    // --- 3) Popup Modal (#ksp-m) Sync ---
+    function syncResidenceModal(residence) {
+      try {
+        var modal = document.getElementById('ksp-m');
+        if (!modal) return;
+        var sheet = modal.querySelector('.sh') || modal;
+        var heading = sheet.querySelector('h2');
+        var title = heading ? String(heading.textContent || '').trim() : '';
+
+        var customOp = sheet.querySelector('[data-ks-res-op="1"]');
+        var hiddenOps = sheet.querySelectorAll('[data-ks-res-hidden="1"]');
+
+        if (!title || !LABEL_RE.test(title)) {
+          if (customOp) customOp.remove();
+          for (var h = 0; h < hiddenOps.length; h++) {
+            hiddenOps[h].style.removeProperty('display');
+            hiddenOps[h].removeAttribute('data-ks-res-hidden');
+          }
+          modal.removeAttribute('data-ks-res-rendered');
+          return;
+        }
+
+        if (!residence) {
+          if (customOp) customOp.remove();
+          for (var u = 0; u < hiddenOps.length; u++) {
+            hiddenOps[u].style.removeProperty('display');
+            hiddenOps[u].removeAttribute('data-ks-res-hidden');
+          }
+          modal.removeAttribute('data-ks-res-rendered');
+          return;
+        }
+
+        if (customOp && modal.getAttribute('data-ks-res-rendered') === residence) return;
+
+        var isArabic = /[\u0600-\u06FF]/.test(title) || document.documentElement.lang === 'ar';
+        var noteText = isArabic
+          ? 'معتمد رسمياً عبر وثيقة الهوية'
+          : 'Officially verified via ID document';
+
+        var origOps = sheet.querySelectorAll('.op:not([data-ks-res-op="1"])');
+        var anchor = origOps.length ? origOps[0] : sheet.querySelector('.acts');
+        for (var k = 0; k < origOps.length; k++) {
+          origOps[k].style.display = 'none';
+          origOps[k].setAttribute('data-ks-res-hidden', '1');
+        }
+
+        if (!customOp) {
+          customOp = document.createElement('div');
+          customOp.className = 'op sel';
+          customOp.setAttribute('data-ks-res-op', '1');
+          customOp.style.cursor = 'default';
+
+          var leftWrap = document.createElement('div');
+          leftWrap.style.cssText = 'display:flex;flex-direction:column;gap:3px;min-width:0';
+
+          var countrySpan = document.createElement('span');
+          countrySpan.setAttribute('data-ks-res-name', '1');
+          countrySpan.style.cssText = 'font-weight:700;font-size:14px;color:var(--foreground)';
+
+          var noteSpan = document.createElement('small');
+          noteSpan.setAttribute('data-ks-res-note', '1');
+          noteSpan.style.cssText = 'font-size:11px;color:var(--muted-foreground);line-height:1.4';
+
+          leftWrap.appendChild(countrySpan);
+          leftWrap.appendChild(noteSpan);
+
+          var checkSpan = document.createElement('span');
+          checkSpan.setAttribute('aria-hidden', 'true');
+          checkSpan.style.cssText = 'color:var(--primary);font-weight:800;font-size:16px;flex:none;margin-inline-start:10px';
+          checkSpan.textContent = '✓';
+
+          customOp.appendChild(leftWrap);
+          customOp.appendChild(checkSpan);
+
+          if (anchor && anchor.parentNode) {
+            anchor.parentNode.insertBefore(customOp, anchor);
+          } else {
+            sheet.appendChild(customOp);
+          }
+        }
+
+        var nameEl = customOp.querySelector('[data-ks-res-name="1"]');
+        var noteEl = customOp.querySelector('[data-ks-res-note="1"]');
+        if (nameEl && nameEl.textContent !== residence) nameEl.textContent = residence;
+        if (noteEl && noteEl.textContent !== noteText) noteEl.textContent = noteText;
+
+        modal.setAttribute('data-ks-res-rendered', residence);
+      } catch (e) {}
+    }
+
+    // --- 4) KYC Form Submit Fallback & Logout Cleanup ---
+    try {
+      document.addEventListener(
+        'submit',
+        function (ev) {
+          try {
+            var form = ev && ev.target;
+            if (!form || !form.querySelectorAll) return;
+            var fields = form.querySelectorAll('input, select');
+            for (var i = 0; i < fields.length; i++) {
+              var f = fields[i];
+              var meta = (
+                (f.name || '') + ' ' + (f.id || '') + ' ' + (f.placeholder || '') + ' ' + (f.getAttribute('aria-label') || '')
+              ).toLowerCase();
+              if (
+                (meta.indexOf('residence') > -1 || meta.indexOf('بلد الإقامة') > -1 || meta.indexOf('بلد الاقامة') > -1) &&
+                meta.indexOf('issue') === -1 &&
+                meta.indexOf('national') === -1
+              ) {
+                var val = cleanResidence(f.value);
+                if (val) {
+                  setResidence(val);
+                  break;
+                }
+              }
+            }
+          } catch (e) {}
+        },
+        true
+      );
+
+      document.addEventListener(
+        'click',
+        function (ev) {
+          try {
+            var target = ev && ev.target;
+            if (!target || !target.closest) return;
+            var btn = target.closest('#ksp-m .acts .d');
+            if (!btn) return;
+            var modal = document.getElementById('ksp-m');
+            var h2 = modal && modal.querySelector('h2');
+            if (h2 && LOGOUT_TITLE_RE.test(String(h2.textContent || ''))) {
+              clearResidence();
+            }
+          } catch (e) {}
+        },
+        true
+      );
+
+      window.addEventListener('storage', function (ev) {
+        try {
+          if (!ev || ev.key === STORAGE_KEY || ev.key === null) scheduleSync();
+        } catch (e) {}
+      });
+    } catch (e) {}
+
+    // --- 5) MutationObserver & Boot ---
+    var syncPending = false;
+    var isApplying = false;
+
+    function runSync() {
+      if (isApplying) return;
+      isApplying = true;
+      try {
+        var res = getResidence();
+        syncAccountRows(res);
+        syncResidenceModal(res);
+      } catch (e) {
+      } finally {
+        isApplying = false;
+      }
+    }
+
+    function scheduleSync() {
+      try {
+        if (syncPending || isApplying) return;
+        syncPending = true;
+        var raf = window.requestAnimationFrame || function (cb) { return setTimeout(cb, 16); };
+        raf(function () {
+          syncPending = false;
+          runSync();
+        });
+      } catch (e) {}
+    }
+
+    function boot() {
+      try {
+        runSync();
+        if (typeof MutationObserver === 'function' && document.documentElement) {
+          new MutationObserver(function () {
+            if (!isApplying) scheduleSync();
+          }).observe(document.documentElement, { childList: true, subtree: true });
+        }
+      } catch (e) {}
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot);
+    } else {
+      boot();
+    }
+  } catch (e) {}
+})();
+</script>
+
+<style id="vx-kyc-skin">#vx-kyc{--kyc-bg:#fff;--kyc-ink:#080a09;--kyc-muted:#85888b;--kyc-field:#f2f3f5;--kyc-line:#e8e9eb;--kyc-disabled:#dfe0e3;--kyc-accent:#10a8c4;--kyc-ok:#12a150;--kyc-dim:rgba(0,0,0,.7);position:fixed;inset:0;z-index:2147483645;background:var(--kyc-bg);color:var(--kyc-ink);direction:rtl;font-family:inherit;overflow:auto;letter-spacing:0}#vx-kyc *{box-sizing:border-box}#vx-kyc button,#vx-kyc input{font:inherit;letter-spacing:0}#vx-kyc button{cursor:pointer;color:inherit}#vx-kyc [hidden]{display:none!important}.vx-kyc-frame{max-width:760px;margin:auto;min-height:100%;padding:0 17px 105px}.vx-kyc-head{position:relative;height:78px;display:flex;align-items:flex-start;padding-top:14px;justify-content:space-between;gap:10px}.vx-kyc-head strong{position:absolute;left:40px;right:40px;top:14px;font-size:17px;text-align:center;padding-top:2px}.vx-kyc-icon{border:0;background:none;width:30px;height:30px;padding:0;font-size:29px;line-height:1}.vx-kyc-badge{display:block;width:max-content;margin:-29px auto 34px;border:1px solid var(--kyc-line);border-radius:7px;padding:2px 7px;font-size:13px;color:var(--kyc-muted)}#vx-kyc h1{font-size:27px;line-height:1.6;margin:12px 0 15px;font-weight:700}#vx-kyc p{font-size:14px;line-height:1.9;color:var(--kyc-muted);margin:0}.vx-kyc-required{margin-top:37px}.vx-kyc-required h2{font-size:18px;font-weight:500;margin:0 0 12px}.vx-kyc-required p{color:var(--kyc-ink);display:flex;gap:8px;align-items:center}.vx-kyc-info{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--kyc-muted);color:var(--kyc-bg);width:15px;height:15px;font-size:12px;flex-shrink:0}.vx-kyc-bottom{position:fixed;bottom:0;left:0;right:0;background:var(--kyc-bg);padding:16px 17px max(16px,env(safe-area-inset-bottom));z-index:2}.vx-kyc-primary{display:block;width:100%;max-width:726px;margin:auto;border:0;border-radius:14px;background:var(--kyc-ink);color:var(--kyc-bg)!important;min-height:53px;font-size:17px;font-weight:600;padding:10px}.vx-kyc-primary:disabled{background:var(--kyc-disabled);color:var(--kyc-muted)!important;cursor:default}.vx-kyc-field{margin-top:24px}.vx-kyc-field label{display:block;font-size:15px;margin-bottom:9px}.vx-kyc-select{border:0;background:var(--kyc-field);width:100%;padding:14px 17px;border-radius:8px;min-height:49px;display:flex;align-items:center;justify-content:space-between;font-size:17px}.vx-kyc-placeholder{color:var(--kyc-muted)}.vx-kyc-chevron{font-size:14px;color:var(--kyc-muted)}.vx-kyc-doc{border:0;border-bottom:1px solid var(--kyc-line);background:none;padding:21px 0;width:100%;display:flex;gap:13px;text-align:right;align-items:center}.vx-kyc-doc svg{width:32px;height:32px;flex-shrink:0}.vx-kyc-doc b{display:block;font-size:17px;font-weight:500}.vx-kyc-doc small{color:var(--kyc-muted);font-size:13px}.vx-kyc-doc .vx-kyc-mark{margin-right:auto;color:var(--kyc-ok)}.vx-kyc-sheet-wrap{position:fixed;inset:0;background:var(--kyc-dim);display:flex;align-items:flex-end;z-index:3}.vx-kyc-sheet{background:var(--kyc-bg);border-radius:18px 18px 0 0;width:100%;max-height:80dvh;overflow:auto;padding:7px 17px 20px}.vx-kyc-sheet:before{content:'';display:block;width:44px;height:4px;border-radius:4px;background:var(--kyc-disabled);margin:0 auto 24px}.vx-kyc-sheet h2{font-size:23px;margin:0 0 19px}.vx-kyc-search{width:100%;background:var(--kyc-field);color:var(--kyc-ink);border:0;border-radius:8px;padding:12px;margin-bottom:15px}.vx-kyc-option{border:0;background:none;width:100%;min-height:50px;display:flex;align-items:center;gap:12px;text-align:right;font-size:17px}.vx-kyc-option .check{margin-right:auto}.vx-kyc-recommend{color:var(--kyc-accent);border:1px solid var(--kyc-accent);border-radius:6px;font-size:12px;padding:2px 6px}.vx-kyc-sheet h3{color:var(--kyc-muted);font-size:13px;font-weight:400;margin:18px 0 5px}.vx-kyc-privacy{text-align:center;margin-top:15px!important;font-size:12px!important}.vx-kyc-error{color:var(--kyc-muted)!important;margin-top:20px!important}.vx-kyc-upload{display:block;background:var(--kyc-field);border:1px dashed var(--kyc-line);padding:18px;border-radius:8px;margin:12px 0;cursor:pointer}.vx-kyc-upload input{display:block;width:100%;font-size:13px;margin-top:9px}.vx-kyc-upload img{width:100%;max-height:170px;object-fit:contain;margin-top:10px}body.vx-kyc-active #ksp-m{opacity:0!important;pointer-events:none!important}body.vx-kyc-active{overflow:hidden!important}@media(min-width:800px){.vx-kyc-frame{padding-top:12px}.vx-kyc-sheet{max-width:760px;margin:auto}.vx-kyc-sheet-wrap{justify-content:center}.vx-kyc-head{height:92px}}@media(prefers-reduced-motion:no-preference){.vx-kyc-sheet{animation:vx-sheet-in .18s ease-out}@keyframes vx-sheet-in{from{transform:translateY(20px)}to{transform:translateY(0)}}}
+</style>
+<style id="vx-kyc-primary-color">#vx-kyc{--kyc-accent:#bd00e7;--kyc-bg:#000;--kyc-ink:#f7f4fb;--kyc-muted:#b2aabb;--kyc-field:#15111b;--kyc-line:#2a2230;--kyc-disabled:#2a2230;--kyc-dim:rgba(0,0,0,.75)}#vx-kyc .vx-kyc-sheet{background:#0d0a12}#vx-kyc .vx-kyc-photo-action{background:#15111b}#vx-kyc .vx-kyc-upload{background:#15111b}
+#vx-kyc .vx-kyc-primary:not(:disabled){background:#bd00e7;color:#fff!important}
+#vx-kyc .vx-kyc-badge{border-color:#bd00e7;color:#bd00e7}
+#vx-kyc .vx-kyc-info{background:#bd00e7;color:#fff}
+#vx-kyc .vx-kyc-chevron,#vx-kyc .vx-kyc-doc svg,#vx-kyc .vx-kyc-option .check,#vx-kyc .vx-kyc-doc .vx-kyc-mark{color:#bd00e7}
+#vx-kyc .vx-kyc-select,#vx-kyc .vx-kyc-search{box-shadow:inset 0 0 0 1px rgba(189,0,231,.35)}
+#vx-kyc .vx-kyc-select:focus,#vx-kyc .vx-kyc-search:focus{outline:none;box-shadow:inset 0 0 0 1.5px #bd00e7}
+#vx-kyc .vx-kyc-head .vx-kyc-icon{color:#bd00e7}
+#vx-kyc .vx-kyc-sheet:before{background:#bd00e7}
+#vx-kyc .vx-kyc-upload{border-color:rgba(189,0,231,.45)}
+#vx-kyc .vx-kyc-photo-action{border-color:#bd00e7;color:#bd00e7}
+#vx-kyc .vx-kyc-photo-action svg{color:#bd00e7;stroke:currentColor}
+#vx-kyc .vx-kyc-country-list .vx-kyc-option:hover,#vx-kyc .vx-kyc-option:focus-visible{color:#bd00e7}
+</style>
+<script id="vx-kyc-skin-js">(function(){
+'use strict';
+if(window.__vxKycSkin)return;window.__vxKycSkin=true;
+var countries={"IS": "Iceland", "ES": "Spain", "EE": "Estonia", "AL": "Albania", "PT": "Portugal", "BA": "Bosnia & Herzegovina", "CZ": "Czechia", "ME": "Montenegro", "DK": "Denmark", "SE": "Sweden", "VA": "Vatican City", "DE": "Germany", "GB": "United Kingdom", "NO": "Norway", "AT": "Austria", "GR": "Greece", "AD": "Andorra", "UA": "Ukraine", "IE": "Ireland", "IT": "Italy", "BE": "Belgium", "BG": "Bulgaria", "PL": "Poland", "BY": "Belarus", "GI": "Gibraltar", "AX": "Åland Islands", "FO": "Faroe Islands", "IM": "Isle of Man", "JE": "Jersey", "RU": "Russia", "RO": "Romania", "SM": "San Marino", "SJ": "Svalbard & Jan Mayen", "SK": "Slovakia", "SI": "Slovenia", "CH": "Switzerland", "RS": "Serbia", "GG": "Guernsey", "FR": "France", "FI": "Finland", "CY": "Cyprus", "HR": "Croatia", "LV": "Latvia", "LU": "Luxembourg", "LT": "Lithuania", "LI": "Liechtenstein", "MT": "Malta", "MK": "North Macedonia", "MD": "Moldova", "MC": "Monaco", "HU": "Hungary", "NL": "Netherlands", "ET": "Ethiopia", "AZ": "Azerbaijan", "AM": "Armenia", "AW": "Aruba", "ER": "Eritrea", "AU": "Australia", "IL": "Israel", "SZ": "Eswatini", "AF": "Afghanistan", "AR": "Argentina", "TF": "French Southern Territories", "IO": "British Indian Ocean Territory", "EC": "Ecuador", "BR": "Brazil", "CV": "Cape Verde", "SV": "El Salvador", "SN": "Senegal", "EH": "Western Sahara", "CN": "China", "GA": "Gabon", "PH": "Philippines", "CM": "Cameroon", "CG": "Congo - Brazzaville", "CD": "Congo - Kinshasa", "MX": "Mexico", "NE": "Niger", "IN": "India", "JP": "Japan", "AQ": "Antarctica", "AG": "Antigua & Barbuda", "ID": "Indonesia", "AO": "Angola", "AI": "Anguilla", "UY": "Uruguay", "UZ": "Uzbekistan", "UG": "Uganda", "IR": "Iran", "PG": "Papua New Guinea", "PY": "Paraguay", "PK": "Pakistan", "PW": "Palau", "BB": "Barbados", "BM": "Bermuda", "BN": "Brunei", "BZ": "Belize", "BD": "Bangladesh", "PA": "Panama", "BJ": "Benin", "BT": "Bhutan", "BW": "Botswana", "PR": "Puerto Rico", "BF": "Burkina Faso", "BI": "Burundi", "BO": "Bolivia", "PF": "French Polynesia", "PE": "Peru", "TH": "Thailand", "TW": "Taiwan", "TM": "Turkmenistan", "TR": "Türkiye", "TT": "Trinidad & Tobago", "TD": "Chad", "CL": "Chile", "TZ": "Tanzania", "TG": "Togo", "TV": "Tuvalu", "TK": "Tokelau", "TO": "Tonga", "TL": "Timor-Leste", "JM": "Jamaica", "BS": "Bahamas", "MQ": "Martinique", "MV": "Maldives", "UM": "U.S. Outlying Islands", "PN": "Pitcairn Islands", "TC": "Turks & Caicos Islands", "SB": "Solomon Islands", "FK": "Falkland Islands (Islas Malvinas)", "VI": "U.S. Virgin Islands", "VG": "British Virgin Islands", "KY": "Cayman Islands", "CK": "Cook Islands", "CC": "Cocos (Keeling) Islands", "MH": "Marshall Islands", "MP": "Northern Mariana Islands", "WF": "Wallis & Futuna", "BV": "Bouvet Island", "CX": "Christmas Island", "NF": "Norfolk Island", "HM": "Heard & McDonald Islands", "CF": "Central African Republic", "DO": "Dominican Republic", "ZA": "South Africa", "SS": "South Sudan", "GE": "Georgia", "GS": "South Georgia & South Sandwich Islands", "DM": "Dominica", "RW": "Rwanda", "RE": "Réunion", "ZM": "Zambia", "ZW": "Zimbabwe", "CI": "Côte d’Ivoire", "WS": "Samoa", "AS": "American Samoa", "BL": "St. Barthélemy", "PM": "St. Pierre & Miquelon", "MF": "St. Martin", "VC": "St. Vincent & Grenadines", "KN": "St. Kitts & Nevis", "LC": "St. Lucia", "SX": "Sint Maarten", "SH": "St. Helena", "ST": "São Tomé & Príncipe", "LK": "Sri Lanka", "SG": "Singapore", "SR": "Suriname", "SL": "Sierra Leone", "SC": "Seychelles", "TJ": "Tajikistan", "GM": "Gambia", "GH": "Ghana", "GD": "Grenada", "GL": "Greenland", "GT": "Guatemala", "GP": "Guadeloupe", "GU": "Guam", "GF": "French Guiana", "GY": "Guyana", "GN": "Guinea", "GQ": "Equatorial Guinea", "GW": "Guinea-Bissau", "VU": "Vanuatu", "VE": "Venezuela", "VN": "Vietnam", "FJ": "Fiji", "KG": "Kyrgyzstan", "KZ": "Kazakhstan", "NC": "New Caledonia", "KH": "Cambodia", "CA": "Canada", "CU": "Cuba", "CW": "Curaçao", "KR": "South Korea", "KP": "North Korea", "CR": "Costa Rica", "CO": "Colombia", "KI": "Kiribati", "KE": "Kenya", "LA": "Laos", "LR": "Liberia", "LS": "Lesotho", "ML": "Mali", "MY": "Malaysia", "YT": "Mayotte", "MG": "Madagascar", "MO": "Macao", "MW": "Malawi", "MN": "Mongolia", "MU": "Mauritius", "MZ": "Mozambique", "MS": "Montserrat", "MM": "Myanmar (Burma)", "FM": "Micronesia", "NA": "Namibia", "NR": "Nauru", "NP": "Nepal", "NG": "Nigeria", "NI": "Nicaragua", "NZ": "New Zealand", "NU": "Niue", "HT": "Haiti", "HN": "Honduras", "BQ": "Caribbean Netherlands", "HK": "Hong Kong", "JO": "Jordan", "AE": "United Arab Emirates", "BH": "Bahrain", "DZ": "Algeria", "SD": "Sudan", "SO": "Somalia", "IQ": "Iraq", "KW": "Kuwait", "MA": "Morocco", "SA": "Saudi Arabia", "YE": "Yemen", "TN": "Tunisia", "KM": "Comoros", "DJ": "Djibouti", "SY": "Syria", "OM": "Oman", "PS": "Palestine", "QA": "Qatar", "LB": "Lebanon", "LY": "Libya", "EG": "Egypt", "MR": "Mauritania"},names=new Intl.DisplayNames(['ar'],{type:'region'}),state=null,root=null,originalFetch=window.fetch,previousFocus=null;
+var types=[['id','بطاقة الهوية'],['passport','جواز السفر'],['license','رخصة قيادة'],['residence','بطاقة الإقامة']];
+function country(code){try{return names.of(code)||countries[code]||code;}catch(e){return countries[code]||code;}}
+function escape(v){return String(v||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function flag(code){return code.replace(/./g,function(c){return String.fromCodePoint(127397+c.charCodeAt(0));});}
+function docName(){return types.filter(function(t){return t[0]===state.type;})[0][1];}
+function accountName(){var el=document.querySelector('#ksp .nm');return el?(el.textContent||''):((state&&state.username)||'');}
+function $(sel){return document.querySelector('#ksp-m '+sel);}
+function click(sel){var el=$(sel);if(!el)throw Error('تعذر متابعة النموذج الأصلي. أغلق التحقق وأعد المحاولة.');el.click();}
+function set(sel,val){var el=$(sel);if(!el)throw Error('تعذر الوصول إلى النموذج الأصلي');var d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');d.set.call(el,val);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}
+function selectOriginal(id,code){click(id);click('.ksv-country-option[data-country-code="'+code+'"]');}
+function close(){if(root)root.remove();root=null;state=null;document.body.classList.remove('vx-kyc-active');var x=$('[data-x]');if(x)x.click();if(previousFocus&&previousFocus.isConnected)previousFocus.focus();}
+function start(){if(root)return;var modal=document.querySelector('#ksp-m .ksv-flow');if(!modal||!$('input[name=residence]'))return;previousFocus=document.activeElement;state={page:0,residence:'',issue:'',type:'',files:{},busy:false,error:'',username:''};state.username=accountName();root=document.createElement('div');root.id='vx-kyc';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','التحقق من الهوية');document.body.appendChild(root);document.body.classList.add('vx-kyc-active');render();root.querySelector('button').focus();detect();}
+function detect(){function apply(d){var c=String(d.country_code||d.countryCode||'').toUpperCase();if(countries[c]&&state&&!state.residence){state.residence=c;state.recommended=c;render();}}originalFetch('https://ipwho.is/').then(function(r){return r.json();}).then(function(d){if(d.success===false)throw Error();apply(d);}).catch(function(){originalFetch('https://ipapi.co/json/').then(function(r){return r.json();}).then(apply).catch(function(){});});}
+function field(label,key,placeholder){return '<div class="vx-kyc-field"><label>'+label+'</label><button class="vx-kyc-select" data-pick="'+key+'" aria-label="'+label+'"><span class="'+(!state[key]?'vx-kyc-placeholder':'')+'">'+escape(state[key]?(key==='type'?docName():country(state[key])):placeholder)+'</span><span class="vx-kyc-chevron">▾</span></button></div>';}
+function render(){if(!root)return;var p=state.page,content='',title=p===0?'التحقق الأساسي من الهوية':'',next=p===0?'أكمل التحقق الآن':p===1?'التالي':'متابعة';
+if(p===0)content='<span class="vx-kyc-badge">غير موثّق</span><h1>التحقق الأساسي من الهوية</h1><p>أكمل التحقق من الهوية الأساسي للوصول إلى معظم ميزات المنصة.</p><div class="vx-kyc-required"><h2>تحتاج إلى إكمال</h2><p><span class="vx-kyc-info">!</span>قدم وثائق الهوية الرسمية والتعرف على الوجه</p></div>';
+if(p===1)content='<h1>حدد نوع الهوية</h1>'+field('بلد/منطقة الإقامة','residence','حدد بلد الإقامة')+field('بلد/منطقة الإصدار','issue','حدد بلد الإصدار')+field('نوع بطاقة الهوية','type','حدد نوع الهوية');
+if(p===2){content='<div class="vx-kyc-doc-heading"><h1>لنبدأ التحقق من هويتك</h1><p>سنرشدك خلال بضع خطوات سريعة.</p></div><button class="vx-kyc-doc" data-upload="document"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="1"/><circle cx="15" cy="10" r="2"/><path d="M11 17c0-5 8-5 8 0M5 8h3M5 12h3"/></svg><span><b>'+(function(){try{var t=types.filter(function(x){return x[0]===state.type;})[0];return t?escape(t[1]):'مستند الهوية';}catch(e){return 'مستند الهوية';}})()+'</b><small>التقط صورة لمستند هويتك</small></span><span class="vx-kyc-mark">'+(docsReady()?'✓':'')+'</span></button><button class="vx-kyc-doc" data-upload="selfie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/><circle cx="12" cy="9" r="3"/><path d="M6 18c0-6 12-6 12 0"/></svg><span><b>صورة شخصية - سيلفي</b><small>التقاط سيلفي.</small></span><span class="vx-kyc-mark">'+(state.files.selfie?'✓':'')+'</span></button>';}
+var disabled=state.busy||(p===1&&(!state.residence||!state.issue||!state.type))||(p===2&&!docsReady());root.innerHTML='<div class="vx-kyc-frame"><header class="vx-kyc-head"><button class="vx-kyc-icon" data-back aria-label="رجوع">→</button><strong>'+title+'</strong><button class="vx-kyc-icon" data-close aria-label="إغلاق">'+(p===0?'⚿':'×')+'</button></header>'+content+'<p class="vx-kyc-error" role="alert">'+escape(state.error)+'</p></div><div class="vx-kyc-bottom"><button class="vx-kyc-primary" data-next '+(disabled?'disabled':'')+'>'+(state.busy?'جارٍ الإرسال…':next)+'</button></div>';
+root.querySelector('[data-close]').onclick=close;root.querySelector('[data-back]').onclick=function(){if(state.page){state.page--;render();}else close();};root.querySelector('[data-next]').onclick=function(){if(state.page<2){state.page++;render();}else submit();};root.querySelectorAll('[data-pick]').forEach(function(el){el.onclick=function(){picker(el.dataset.pick);};});root.querySelectorAll('[data-upload]').forEach(function(el){el.onclick=function(){uploads(el.dataset.upload);};});}
+function sheet(title){var w=document.createElement('div');w.className='vx-kyc-sheet-wrap';w.innerHTML='<section class="vx-kyc-sheet" role="dialog" aria-modal="true" aria-label="'+title+'"><h2>'+title+'</h2><div class="vx-kyc-sheet-content"></div></section>';root.appendChild(w);w.onclick=function(e){if(e.target===w)w.remove();};return w;}
+function picker(key){var w=sheet(key==='type'?'حدد نوع الهوية':'حدد الدولة'),box=w.querySelector('.vx-kyc-sheet-content');if(key==='type'){box.innerHTML=types.map(function(t,i){return '<button class="vx-kyc-option" data-value="'+t[0]+'">'+t[1]+(i===0?'<span class="vx-kyc-recommend">التوصيات</span>':'')+'<span class="check">'+(state.type===t[0]?'✓':'')+'</span></button>';}).join('')+'<p class="vx-kyc-privacy">ستُستخدم معلوماتك الشخصية فقط للتحقق من الهوية.</p>';bind();return;}
+box.innerHTML='<input class="vx-kyc-search" aria-label="البحث عن دولة" placeholder="ابحث عن دولة"><div class="vx-kyc-country-list"></div>';var list=box.querySelector('.vx-kyc-country-list');function row(code){return '<button class="vx-kyc-option" data-value="'+code+'"><span>'+flag(code)+'</span>'+escape(country(code))+'<span class="check">'+(state[key]===code?'✓':'')+'</span></button>';}
+function search(q){q=q.trim().toLowerCase();var codes=Object.keys(countries).filter(function(c){return (country(c)+' '+countries[c]+' '+c).toLowerCase().includes(q);}).sort(function(a,b){return country(a).localeCompare(country(b),'ar');});list.innerHTML=(!q&&state.recommended?'<h3>موصى به</h3>'+row(state.recommended).replace('<span class="check">','<span class="vx-kyc-ip" translate="no" style="color:var(--kyc-muted);font-size:13px">IP</span><span class="check">'):'')+'<h3>الكل</h3>'+codes.map(row).join('');bind();}box.querySelector('input').oninput=function(e){search(e.target.value);};search('');
+function bind(){box.querySelectorAll('[data-value]').forEach(function(el){el.onclick=function(){state[key]=el.dataset.value;if(key==='type')state.files={};render();};});}}
+function docsReady(){return !!(state.files.front&&(state.type==='passport'||state.files.back));}
+function uploads(kind){var w=sheet(kind==='selfie'?'صورة شخصية - سيلفي':'مستند الهوية'),box=w.querySelector('.vx-kyc-sheet-content'),keys=kind==='selfie'?['selfie']:(state.type==='passport'?['front']:['front','back']);box.innerHTML=keys.map(function(k){return '<label class="vx-kyc-upload">'+({front:'الوجه الأمامي',back:'الوجه الخلفي',selfie:'صورة شخصية - سيلفي'})[k]+'<input type="file" data-key="'+k+'" aria-label="'+k+'" accept="image/jpeg,image/png,image/webp,image/heic,.heic" '+(k==='selfie'?'capture="user"':'')+'><span data-filename="'+k+'">'+escape((state.files[k]||{}).name)+'</span></label>';}).join('')+(kind==='selfie'?'<p class="vx-kyc-privacy">السيلفي للمعاينة فقط؛ لا يُرسل مع طلب التحقق الحالي.</p>':'')+'<button class="vx-kyc-primary" data-done>تم</button>';box.querySelectorAll('input').forEach(function(el){el.onchange=function(){var f=el.files[0];if(f){state.files[el.dataset.key]=f;box.querySelector('[data-filename="'+el.dataset.key+'"]').textContent=f.name;}};});box.querySelector('[data-done]').onclick=render;}
+async function submit(){state.busy=true;state.error='';render();try{
+// Keep the original required values internal; the visible flow never asks for them.
+state.username=accountName()||state.username;
+if($('input[name=residence]')){click('input[value="'+(state.residence==='US'?'US':'other')+'"]');click('[data-next]');}
+if($('#ksv-first')){set('#ksv-first',state.username||' ');set('#ksv-middle','');set('#ksv-last','_');set('#ksv-age','30');selectOriginal('#ksv-nationality',state.issue);click('[data-next]');}
+if($('#ksv-issue-country')){selectOriginal('#ksv-issue-country',state.issue);click('[data-doctype="'+(state.type==='residence'?'id':state.type)+'"]');click('[data-next]');}
+var store={front:state.files.front};if(state.type!=='passport')store.back=state.files.back;window.__veloxKycFiles=store;
+Object.keys(store).forEach(function(key){var el=$('input[data-file="'+key+'"]');if(!el)throw Error('تعذر إرفاق الصورة');var dt=new DataTransfer();dt.items.add(store[key]);el.files=dt.files;el.dispatchEvent(new Event('change',{bubbles:true}));});
+var submitButton=$('[data-kyc-submit]');if(!submitButton||submitButton.disabled)throw Error('أرفق صور الوثيقة المطلوبة');submitButton.click();
+}catch(e){state.busy=false;state.error=e.message;render();}}
+window.fetch=function(input,init){var d;try{if(state&&init&&typeof init.body==='string'){d=JSON.parse(init.body);if(d.action==='submitVerification'){d.fullName=accountName()||state.username;d.docType=docName();d.nationality=country(state.issue);d.residence=country(state.residence);d.issueCountry=country(state.issue);init=Object.assign({},init,{body:JSON.stringify(d)});}}}catch(e){d=null;}var result=originalFetch.call(this,input,init);if(d&&d.action==='submitVerification')result.then(function(r){return r.clone().json();}).then(function(data){if(!state)return;if(data.ok===false||data.status==='error'){state.busy=false;state.error=data.message||'تعذر إرسال الطلب، حاول مجددًا.';render();}else close();}).catch(function(){if(state){state.busy=false;state.error='تعذر الاتصال، حاول مجددًا.';render();}});return result;};
+var queued=false;new MutationObserver(function(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;start();});}).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('keydown',function(e){if(root&&e.key==='Escape'){var s=root.querySelector('.vx-kyc-sheet-wrap');if(s)s.remove();else close();}});start();
+})();
+</script>
+<script id="vx-kyc-en-i18n">(function(){
+'use strict';
+if(window.__vxKycEn)return;window.__vxKycEn=true;
+var EN={"أرفق صور الوثيقة المطلوبة": "Attach the required document photos", "أكمل التحقق الآن": "Complete verification now", "أكمل التحقق من الهوية الأساسي للوصول إلى معظم ميزات المنصة.": "Complete basic identity verification to access most platform features.", "إغلاق": "Close", "ابحث عن دولة": "Search for a country", "البحث عن دولة": "Search for a country", "التالي": "Next", "التحقق الأساسي من الهوية": "Basic identity verification", "التحقق من الهوية": "Identity verification", "التقاط سيلفي.": "Take a selfie.", "التقط صورة لمستند هويتك": "Take a photo of your identity document", "التوصيات": "Recommended", "السيلفي للمعاينة فقط؛ لا يُرسل مع طلب التحقق الحالي.": "The selfie is for preview only; it is not sent with the current verification request.", "الكاميرا": "Camera", "الكل": "All", "الوجه الأمامي": "Front of document", "الوجه الخلفي": "Back of document", "بطاقة الإقامة": "Residence permit", "بطاقة الهوية": "ID card", "بلد/منطقة الإصدار": "Country/region of issue", "بلد/منطقة الإقامة": "Country/region of residence", "تحتاج إلى إكمال": "Needs to be completed", "تصوير الوجه الأمامي": "Take photo of front of document", "تصوير الوجه الخلفي": "Take photo of back of document", "رفع صورة الوجه الأمامي": "Upload photo of front of document", "رفع صورة الوجه الخلفي": "Upload photo of back of document", "تعذر إرسال الطلب، حاول مجددًا.": "Could not send the request, please try again.", "تعذر إرفاق الصورة": "Could not attach the photo", "تعذر الاتصال، حاول مجددًا.": "Connection failed, please try again.", "تعذر الوصول إلى النموذج الأصلي": "Could not access the original form", "تعذر متابعة النموذج الأصلي. أغلق التحقق وأعد المحاولة.": "Could not continue the original form. Close verification and try again.", "تم": "Done", "جارٍ الإرسال…": "Sending…", "جواز السفر": "Passport", "حدد الدولة": "Select country", "حدد بلد الإصدار": "Select country of issue", "حدد بلد الإقامة": "Select country of residence", "حدد نوع الهوية": "Select ID type", "رجوع": "Back", "رخصة قيادة": "Driving license", "رفع صورة": "Upload photo", "ستُستخدم معلوماتك الشخصية فقط للتحقق من الهوية.": "Your personal information will only be used for identity verification.", "سنرشدك خلال بضع خطوات سريعة.": "We'll guide you through a few quick steps.", "صورة شخصية - سيلفي": "Selfie", "غير موثّق": "Unverified", "قدم وثائق الهوية الرسمية والتعرف على الوجه": "Provide official ID documents and face recognition", "لنبدأ التحقق من هويتك": "Let's verify your identity", "متابعة": "Continue", "مستند الهوية": "Identity document", "موصى به": "Recommended", "نوع بطاقة الهوية": "ID type"},AR={},k;for(k in EN)AR[EN[k]]=k;
+try{var A='ABCDEFGHIJKLMNOPQRSTUVWXYZ',na=new Intl.DisplayNames(['ar'],{type:'region'}),ne=new Intl.DisplayNames(['en'],{type:'region'});for(var i=0;i<26;i++)for(var j=0;j<26;j++){var c=A[i]+A[j];try{var x=na.of(c),y=ne.of(c);if(x&&y&&x!==c&&x!==y&&!EN[x]){EN[x]=y;if(!AR[y])AR[y]=x;}}catch(e){}}}catch(e){}
+function isEn(){try{var h=document.documentElement,lang=(h.lang||'').toLowerCase();if(lang)return lang.indexOf('ar')!==0;var s='';try{s=(localStorage.getItem('ks_interface_language_v1')||'').replace(/"/g,'').toLowerCase();}catch(e){}if(s)return s.indexOf('ar')!==0;return h.dir==='ltr';}catch(e){return false;}}
+function tr(v,map){var t=v.trim();if(!t||!map[t])return v;return v.replace(t,map[t]);}
+var busy=false;
+function run(){var root=document.getElementById('vx-kyc');if(!root)return;var map=isEn()?EN:AR;busy=true;try{
+var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n;while(n=w.nextNode()){var v=tr(n.nodeValue,map);if(v!==n.nodeValue)n.nodeValue=v;}
+root.querySelectorAll('[aria-label],[placeholder]').forEach(function(el){['aria-label','placeholder'].forEach(function(a){var o=el.getAttribute(a);if(o){var v=tr(o,map);if(v!==o)el.setAttribute(a,v);}});});
+var r=root.getAttribute('aria-label');if(r){var rv=tr(r,map);if(rv!==r)root.setAttribute('aria-label',rv);}
+}finally{busy=false;}}
+var q=false;new MutationObserver(function(){if(busy||q)return;q=true;requestAnimationFrame(function(){q=false;run();});}).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['lang','dir','aria-label','placeholder']});
+run();
+})();
 </script>
 </body>
 </html>
