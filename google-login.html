@@ -14,6 +14,9 @@
   .sub{color:rgba(255,255,255,.65);font-size:14px;line-height:1.7;margin:0 0 28px}
   #gbtn{display:flex;justify-content:center;min-height:44px}
   .msg{color:rgba(255,255,255,.55);font-size:13px;line-height:1.7;margin:20px 0 0}
+  #back{display:none;margin:8px auto 0;padding:16px 28px;border-radius:999px;background:#fff;color:#111;
+    font-size:17px;font-weight:700;text-decoration:none}
+  #back2{display:none;margin:18px auto 0;color:rgba(255,255,255,.6);font-size:13px}
 </style>
 </head>
 <body>
@@ -21,13 +24,22 @@
     <h1 class="logo">VeloXCore</h1>
     <p class="sub">المتابعة باستخدام Google</p>
     <div id="gbtn"></div>
+    <a id="back" href="#">عودة إلى التطبيق</a>
+    <a id="back2" href="#">إذا لم يعمل الزر، اضغط هنا</a>
     <p class="msg" id="msg">اختر حسابك للمتابعة، وسيعود بك إلى التطبيق تلقائياً.</p>
   </main>
 <script>
-/* veloxcore-app-google-login-v1: opened by the Android app in a real browser
+/* veloxcore-app-google-login-v2: opened by the Android app in a real browser
    (Google blocks sign-in inside WebView). On success it returns the Google
    credential to the app via a one-time, nonce-validated deep link; the app
-   then runs the existing googleLogin flow itself. */
+   then runs the existing googleLogin flow itself.
+   v2 fix: Chrome blocks JS-initiated custom-scheme navigation that has no
+   user gesture (the GSI callback is async), so v1's automatic
+   location.href='veloxcore://...' silently did nothing and the credential
+   never reached the app (hence no Sheet registration either). Now we show a
+   big "عودة إلى التطبيق" button whose tap (a real user gesture) opens an
+   intent:// URL targeting the app package, and also attempt the automatic
+   intent once in case the browser allows it. */
 (function () {
   'use strict';
   var CLIENT_ID = '893468995210-m4rm6gj0vj1f4gjf97m6aar8e83ggoje.apps.googleusercontent.com';
@@ -40,9 +52,22 @@
   }
   function onCredential(resp) {
     if (!resp || !resp.credential) return;
-    msg.textContent = 'تم، جارٍ العودة إلى التطبيق…';
-    location.href = 'veloxcore://auth?state=' + encodeURIComponent(state) +
-      '&credential=' + encodeURIComponent(resp.credential);
+    var q = 'state=' + encodeURIComponent(state) +
+            '&credential=' + encodeURIComponent(resp.credential);
+    var intentUrl = 'intent://auth?' + q +
+      '#Intent;scheme=veloxcore;package=com.ahmad.veloxcore;end';
+    var schemeUrl = 'veloxcore://auth?' + q;
+    var back = document.getElementById('back');
+    var back2 = document.getElementById('back2');
+    document.getElementById('gbtn').style.display = 'none';
+    back.href = intentUrl;
+    back.style.display = 'inline-block';
+    back2.href = schemeUrl;
+    back2.style.display = 'block';
+    msg.textContent = 'تم اختيار الحساب ✅ اضغط «عودة إلى التطبيق» لإكمال تسجيل الدخول.';
+    // Best-effort automatic return; if Chrome blocks it, the button above
+    // (a real user tap) will work.
+    setTimeout(function () { try { location.href = intentUrl; } catch (e) {} }, 400);
   }
   function init() {
     if (!(window.google && google.accounts && google.accounts.id)) { setTimeout(init, 250); return; }
