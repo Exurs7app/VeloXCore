@@ -29,17 +29,19 @@
     <p class="msg" id="msg">اختر حسابك للمتابعة، وسيعود بك إلى التطبيق تلقائياً.</p>
   </main>
 <script>
-/* veloxcore-app-google-login-v2: opened by the Android app in a real browser
+/* veloxcore-app-google-login-v3: opened by the Android app in a real browser
    (Google blocks sign-in inside WebView). On success it returns the Google
    credential to the app via a one-time, nonce-validated deep link; the app
    then runs the existing googleLogin flow itself.
-   v2 fix: Chrome blocks JS-initiated custom-scheme navigation that has no
-   user gesture (the GSI callback is async), so v1's automatic
-   location.href='veloxcore://...' silently did nothing and the credential
-   never reached the app (hence no Sheet registration either). Now we show a
-   big "عودة إلى التطبيق" button whose tap (a real user gesture) opens an
-   intent:// URL targeting the app package, and also attempt the automatic
-   intent once in case the browser allows it. */
+   v2: Chrome blocks JS-initiated custom-scheme navigation without a user
+   gesture in a normal tab, so a big manual "عودة إلى التطبيق" button was
+   added. v3 (automatic return): the app now opens this page in a Chrome
+   Auth Tab declaring redirect scheme "veloxcore"; Chrome captures the
+   automatic scheme navigation below and returns to the app by itself.
+   Fallbacks, in order: intent:// attempt, then the https App Link
+   (.../VeloXCore/auth.html) which opens the app directly once the domain
+   is verified via assetlinks.json, and otherwise loads auth.html with the
+   same manual button. The manual button here remains as final fallback. */
 (function () {
   'use strict';
   var CLIENT_ID = '893468995210-m4rm6gj0vj1f4gjf97m6aar8e83ggoje.apps.googleusercontent.com';
@@ -64,10 +66,22 @@
     back.style.display = 'inline-block';
     back2.href = schemeUrl;
     back2.style.display = 'block';
-    msg.textContent = 'تم اختيار الحساب ✅ اضغط «عودة إلى التطبيق» لإكمال تسجيل الدخول.';
-    // Best-effort automatic return; if Chrome blocks it, the button above
-    // (a real user tap) will work.
-    setTimeout(function () { try { location.href = intentUrl; } catch (e) {} }, 400);
+    msg.textContent = 'تم اختيار الحساب ✅ جارٍ العودة إلى التطبيق… إذا لم تعد تلقائياً، اضغط «عودة إلى التطبيق».';
+    var appLinkUrl = 'https://exurs7app.github.io/VeloXCore/auth.html?' + q;
+    // Automatic return attempts. In an Auth Tab the first one is captured
+    // by Chrome and the tab closes back into the app. In a normal tab the
+    // scheme/intent attempts are blocked silently, and the https App Link
+    // either opens the verified app or loads auth.html (manual button).
+    var timers = [
+      setTimeout(function () { try { location.href = schemeUrl; } catch (e) {} }, 150),
+      setTimeout(function () { try { location.href = intentUrl; } catch (e) {} }, 900),
+      setTimeout(function () { try { location.href = appLinkUrl; } catch (e) {} }, 1800)
+    ];
+    // If the app opened (page hidden), cancel remaining attempts so coming
+    // back to this tab later does not navigate away with a spent credential.
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) timers.forEach(clearTimeout);
+    });
   }
   function init() {
     if (!(window.google && google.accounts && google.accounts.id)) { setTimeout(init, 250); return; }

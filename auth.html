@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google" content="notranslate">
+<title>VeloXCore</title>
+<style>
+  html,body{margin:0;padding:0;background:#08070B;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+  .card{width:100%;max-width:360px;text-align:center}
+  .logo{font-size:34px;font-weight:800;letter-spacing:.04em;margin:0 0 10px}
+  .msg{color:rgba(255,255,255,.65);font-size:14px;line-height:1.7;margin:0 0 28px}
+  #back{display:none;margin:8px auto 0;padding:16px 28px;border-radius:999px;background:#fff;color:#111;
+    font-size:17px;font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+  <main class="card">
+    <h1 class="logo">VeloXCore</h1>
+    <p class="msg" id="msg">جارٍ العودة إلى التطبيق…</p>
+    <a id="back" href="#">عودة إلى التطبيق</a>
+  </main>
+<script>
+/* veloxcore-app-auth-return-v1: https App Link landing page.
+   Once exurs7app.github.io is verified (assetlinks.json at the domain
+   root), Android opens the app directly for this URL and this page never
+   loads. Until then it loads in the browser and returns the credential
+   to the app via the manual button (user gesture) after one automatic
+   scheme attempt (captured if this is an Auth Tab). */
+(function () {
+  'use strict';
+  var params = new URLSearchParams(location.search);
+  var state = params.get('state') || '';
+  var credential = params.get('credential') || '';
+  var msg = document.getElementById('msg');
+  if (!/^[a-f0-9]{32,64}$/.test(state) || !credential) {
+    msg.textContent = 'افتح هذه الصفحة من داخل تطبيق VeloXCore.';
+    return;
+  }
+  var q = 'state=' + encodeURIComponent(state) +
+          '&credential=' + encodeURIComponent(credential);
+  var back = document.getElementById('back');
+  back.href = 'intent://auth?' + q +
+    '#Intent;scheme=veloxcore;package=com.ahmad.veloxcore;end';
+  back.style.display = 'inline-block';
+  msg.textContent = 'تم اختيار الحساب ✅ اضغط «عودة إلى التطبيق» لإكمال تسجيل الدخول.';
+  setTimeout(function () {
+    try { location.href = 'veloxcore://auth?' + q; } catch (e) {}
+  }, 150);
+})();
+</script>
+</body>
+</html>
