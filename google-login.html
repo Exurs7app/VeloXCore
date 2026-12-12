@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google" content="notranslate">
+<title>VeloXCore</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  html,body{margin:0;padding:0;background:#08070B;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+  .card{width:100%;max-width:360px;text-align:center}
+  .logo{font-size:34px;font-weight:800;letter-spacing:.04em;margin:0 0 10px}
+  .sub{color:rgba(255,255,255,.65);font-size:14px;line-height:1.7;margin:0 0 28px}
+  #gbtn{display:flex;justify-content:center;min-height:44px}
+  .msg{color:rgba(255,255,255,.55);font-size:13px;line-height:1.7;margin:20px 0 0}
+</style>
+</head>
+<body>
+  <main class="card">
+    <h1 class="logo">VeloXCore</h1>
+    <p class="sub">المتابعة باستخدام Google</p>
+    <div id="gbtn"></div>
+    <p class="msg" id="msg">اختر حسابك للمتابعة، وسيعود بك إلى التطبيق تلقائياً.</p>
+  </main>
+<script>
+/* veloxcore-app-google-login-v1: opened by the Android app in a real browser
+   (Google blocks sign-in inside WebView). On success it returns the Google
+   credential to the app via a one-time, nonce-validated deep link; the app
+   then runs the existing googleLogin flow itself. */
+(function () {
+  'use strict';
+  var CLIENT_ID = '893468995210-m4rm6gj0vj1f4gjf97m6aar8e83ggoje.apps.googleusercontent.com';
+  var params = new URLSearchParams(location.search);
+  var state = params.get('state') || '';
+  var msg = document.getElementById('msg');
+  if (!/^[a-f0-9]{32,64}$/.test(state)) {
+    msg.textContent = 'افتح هذه الصفحة من داخل تطبيق VeloXCore.';
+    return;
+  }
+  function onCredential(resp) {
+    if (!resp || !resp.credential) return;
+    msg.textContent = 'تم، جارٍ العودة إلى التطبيق…';
+    location.href = 'veloxcore://auth?state=' + encodeURIComponent(state) +
+      '&credential=' + encodeURIComponent(resp.credential);
+  }
+  function init() {
+    if (!(window.google && google.accounts && google.accounts.id)) { setTimeout(init, 250); return; }
+    google.accounts.id.initialize({
+      client_id: CLIENT_ID,
+      callback: onCredential,
+      auto_select: false,
+      cancel_on_tap_outside: true,
+      use_fedcm_for_prompt: true
+    });
+    google.accounts.id.renderButton(document.getElementById('gbtn'), {
+      type: 'standard', theme: 'outline', size: 'large', shape: 'pill',
+      text: 'continue_with', logo_alignment: 'left', width: 300, locale: 'ar'
+    });
+    google.accounts.id.prompt();
+  }
+  init();
+})();
+</script>
+</body>
+</html>
