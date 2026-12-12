@@ -22,17 +22,23 @@
     <a id="back" href="#">عودة إلى التطبيق</a>
   </main>
 <script>
-/* veloxcore-app-session-transfer-v1: opened by the Android app in a Chrome
-   Auth Tab on first launch (while logged out). This page shares the
-   website origin (https://exurs7app.github.io), so it can read the
-   website's localStorage session on the same phone/browser. If a session
-   exists it is returned to the app via the one-time, nonce-validated
-   veloxcore://session deep link (captured automatically by the Auth Tab);
-   the app injects it into its WebView localStorage and reloads logged in.
-   If there is no website session it returns none=1 and the app shows its
-   normal login screen. The manual button is the fallback for browsers
-   that block automatic scheme navigation. Nothing is sent to any server:
-   the data moves browser -> app on the user's own device only. */
+/* veloxcore-app-session-transfer-v2: opened by the Android app in a Chrome
+   Auth Tab while logged out. Shares the website origin, so it can read the
+   website's localStorage on the same phone/browser.
+   Real session shape (traced in index.html ks-auth-js):
+     ks_local_session_v1  = current account email (string). Stored in
+       localStorage only when "remember me" was chosen; otherwise it lives
+       in the website tab's sessionStorage, which this page cannot see.
+     ks_local_accounts_v1 = JSON array of local accounts (email, uid, ...).
+     ks_profile_v1        = JSON profile of the last logged-in user
+       (uid, inviteCode, ...), written on every login.
+   v1 transferred localStorage wholesale and reported success whenever any
+   key existed, so a sessionStorage-only login produced a success toast
+   with no actual session. v2 resolves the current account explicitly:
+   local session email -> profile uid/inviteCode match -> single account.
+   It then synthesizes ks_local_session_v1 for the app. If no account can
+   be resolved it returns none=1. Data moves browser -> app on-device only,
+   nonce-validated, never sent to any server. */
 (function () {
   'use strict';
   var params = new URLSearchParams(location.search);
@@ -43,72 +49,79 @@
     msg.textContent = 'افتح هذه الصفحة من داخل تطبيق VeloXCore.';
     return;
   }
-  // Keys that never carry the login session (device/registration guards,
-  // language, referral leftovers, large snapshots). deviceId IS transferred
-  // so the app keeps the same device identity the website session used.
-  var IGNORE = {
-    ksRegAttempts: 1, deviceBlockedUntil: 1, vx_ext_try: 1,
-    __dfsLastSubmission: 1, ks_interface_language_v1: 1,
-    'veloxcore.tracking-deals.snapshot.v1': 1,
-    pendingReferralCode: 1, ref: 1, referral: 1
-  };
-  var NON_SESSION = { deviceId: 1 };
-  var MAX_VALUE = 16384;
-  var MAX_ENCODED = 100000;
+  var SESSION_KEY = 'ks_local_session_v1';
+  var ACCOUNTS_KEY = 'ks_local_accounts_v1';
+  var PROFILE_KEY = 'ks_profile_v1';
+  var MAX_ENCODED = 500000;
 
-  function collect() {
-    var entries = [];
-    try {
-      for (var i = 0; i < localStorage.length; i++) {
-        var k = localStorage.key(i);
-        if (!k || IGNORE[k]) continue;
-        var v = localStorage.getItem(k);
-        if (v == null || v.length > MAX_VALUE) continue;
-        entries.push([k, v]);
-      }
-    } catch (e) {}
-    return entries;
-  }
-  function sessionLike(k, v) {
-    return /user|session|auth|token|login|account|vx_|ks_/i.test(k) ||
-           /@|username|email|token|session/i.test(String(v).slice(0, 500));
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function parseJson(v, fallback) {
+    try { var x = JSON.parse(v || 'null'); return x == null ? fallback : x; }
+    catch (e) { return fallback; }
   }
   function encode(obj) {
-    var json = JSON.stringify(obj);
-    var bytes = new TextEncoder().encode(json);
+    var bytes = new TextEncoder().encode(JSON.stringify(obj));
     var bin = '';
     for (var i = 0; i < bytes.length; i += 8192) {
       bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
     }
     return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
-  function buildData(entries) {
-    // Session-like and small entries first, so trimming for size never
-    // drops the actual session.
-    entries.sort(function (a, b) {
-      var sa = sessionLike(a[0], a[1]) ? 0 : 1;
-      var sb = sessionLike(b[0], b[1]) ? 0 : 1;
-      if (sa !== sb) return sa - sb;
-      return a[1].length - b[1].length;
-    });
-    var obj = {};
-    entries.forEach(function (e) { obj[e[0]] = e[1]; });
-    var data = encode(obj);
-    while (data.length > MAX_ENCODED && entries.length > 1) {
-      entries.pop();
-      obj = {};
-      entries.forEach(function (e) { obj[e[0]] = e[1]; });
-      data = encode(obj);
-    }
-    return data.length <= MAX_ENCODED ? data : '';
-  }
 
-  var entries = collect();
-  var hasSession = entries.some(function (e) { return !NON_SESSION[e[0]]; });
+  var accountsRaw = lsGet(ACCOUNTS_KEY);
+  var accounts = parseJson(accountsRaw, []);
+  if (!Array.isArray(accounts)) accounts = [];
+  accounts = accounts.filter(function (a) { return a && typeof a === 'object' && a.email; });
+  var profileRaw = lsGet(PROFILE_KEY);
+  var profile = parseJson(profileRaw, {});
+  if (!profile || typeof profile !== 'object') profile = {};
+
+  function byEmail(email) {
+    if (!email) return null;
+    var e = String(email).trim().toLowerCase();
+    for (var i = 0; i < accounts.length; i++) {
+      if (String(accounts[i].email).trim().toLowerCase() === e) return accounts[i];
+    }
+    return null;
+  }
+  // 1) Remember-me session in localStorage (or this tab's sessionStorage).
+  var sessionEmail = lsGet(SESSION_KEY) || '';
+  if (!sessionEmail) {
+    try { sessionEmail = sessionStorage.getItem(SESSION_KEY) || ''; } catch (e) {}
+  }
+  var account = byEmail(sessionEmail);
+  // 2) Session was tab-only: profile identifies the last logged-in user.
+  if (!account && (profile.uid || profile.inviteCode)) {
+    for (var i = 0; i < accounts.length; i++) {
+      var a = accounts[i];
+      if ((profile.uid && a.uid && String(a.uid) === String(profile.uid)) ||
+          (profile.inviteCode && a.inviteCode &&
+           String(a.inviteCode) === String(profile.inviteCode))) { account = a; break; }
+    }
+  }
+  // 3) Exactly one local account: unambiguous.
+  if (!account && accounts.length === 1) account = accounts[0];
+
   var q;
+  var hasSession = !!account;
   if (hasSession) {
-    var data = buildData(entries.slice());
-    if (!data) hasSession = false;
+    var obj = {};
+    obj[SESSION_KEY] = String(account.email);
+    obj[ACCOUNTS_KEY] = accountsRaw;
+    if (profileRaw) obj[PROFILE_KEY] = profileRaw;
+    var deviceId = lsGet('deviceId');
+    if (deviceId) obj.deviceId = deviceId;
+    var lang = lsGet('ks_interface_language_v1');
+    if (lang) obj.ks_interface_language_v1 = lang;
+    var data = encode(obj);
+    if (data.length > MAX_ENCODED) {
+      // Trim to the two keys the app actually needs to log in.
+      var minimal = {};
+      minimal[SESSION_KEY] = obj[SESSION_KEY];
+      minimal[ACCOUNTS_KEY] = accountsRaw;
+      data = encode(minimal);
+    }
+    if (data.length > MAX_ENCODED) hasSession = false;
     else q = 'state=' + encodeURIComponent(state) + '&data=' + data;
   }
   if (!hasSession) q = 'state=' + encodeURIComponent(state) + '&none=1';
@@ -120,8 +133,6 @@
   msg.textContent = hasSession
     ? 'تم العثور على حسابك ✅ جارٍ العودة إلى التطبيق… إذا لم تعد تلقائياً، اضغط «عودة إلى التطبيق».'
     : 'لا يوجد حساب مسجّل على الموقع في هذا المتصفح. جارٍ العودة إلى التطبيق… إذا لم تعد تلقائياً، اضغط «عودة إلى التطبيق».';
-  // Automatic return: captured by the Chrome Auth Tab the app opened.
-  // In a plain tab Chrome blocks this silently and the button above works.
   setTimeout(function () { try { location.href = schemeUrl; } catch (e) {} }, 150);
 })();
 </script>
