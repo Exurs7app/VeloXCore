@@ -230,6 +230,44 @@ b.appendChild(x);document.body.appendChild(b);
 })();
 </script>
 
+<script id="vx-apk-install">/* veloxcore-apk-install-v1: Android install press downloads the APK instead of installing the PWA. UI/buttons unchanged. */
+(function(){try{
+var ua=navigator.userAgent||'';
+if(!/android/i.test(ua))return;
+if(/; wv\)/i.test(ua))return;
+if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)return;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__vxDeferredInstall=e;});
+try{
+  var killManifest=function(){var l=document.querySelector('link[rel="manifest"]');if(l){l.remove();return true;}return false;};
+  if(!killManifest()&&window.MutationObserver){
+    var mo=new MutationObserver(function(){if(killManifest())mo.disconnect();});
+    mo.observe(document.documentElement,{childList:true,subtree:true});
+    document.addEventListener('DOMContentLoaded',function(){killManifest();mo.disconnect();});
+  }
+}catch(e){}
+function downloadApk(){
+  var a=document.createElement('a');
+  a.href=new URL('./veloxcore.apk',window.location.href).href;
+  a.download='veloxcore.apk';
+  document.body.appendChild(a);a.click();a.remove();
+}
+document.addEventListener('click',function(e){
+  var t=e.target;
+  if(!t||!t.closest)return;
+  var el=t.closest('.vx-install-action');
+  if(!el){
+    var btn=t.closest('button,a,[role="button"]');
+    if(btn&&!btn.closest('.ks-welcome-install,.ks-welcome-actions,.vx-install-later,.vx-install-close')){
+      var txt=(btn.textContent||'').replace(/\s+/g,' ').trim();
+      if(/^(تثبيت التطبيق|تنزيل التطبيق|تحميل التطبيق|install app|download app)$/i.test(txt))el=btn;
+    }
+  }
+  if(!el)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  downloadApk();
+},true);
+}catch(e){}})();
+</script>
 <link rel="manifest" href="./veloxcore-manifest.webmanifest?v=6"/><link rel="apple-touch-icon" href="./veloxcore-icon-180.png"/><link rel="icon" type="image/png" sizes="192x192" href="./veloxcore-icon-192.png"/><meta name="application-name" content="VeloXCore"/><meta name="apple-mobile-web-app-title" content="VeloXCore"/>
         <script id="wallet-screen-scroll-lock">
 (function(){function blocked(t){var w=document.querySelector('.wallet-screen');if(!w||!t||!t.nodeType)return false;return w.contains(t)||(t.contains&&t.contains(w))||(function(){var h=t.closest&&t.closest('section,div');return h&&h.contains(w);})();}
