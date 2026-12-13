@@ -4543,5 +4543,115 @@ var q=false;new MutationObserver(function(){if(busy||q)return;q=true;requestAnim
 run();
 })();
 </script>
+<!-- veloxcore-features-v1: notifications inbox, price alerts, biometric lock -->
+<script>
+(function(){
+try{
+if(window.__vxFeatures)return;window.__vxFeatures=1;
+var API='https://script.google.com/macros/s/AKfycbwHJUtkJZulUHxkjYD23Vq72dwPWFitbbTBQ5IadID3RZOsu0s8l3TKbxvNinrjhroq/exec';
+var ar=(navigator.language||'ar').toLowerCase().indexOf('ar')===0;
+var T=ar?{inbox:'الإشعارات',alerts:'تنبيهات الأسعار',security:'الأمان',empty:'لا توجد إشعارات بعد',add:'إضافة تنبيه',above:'أعلى من',below:'أقل من',price:'السعر المستهدف (USDT)',del:'حذف',noalerts:'لا توجد تنبيهات نشطة',bio:'قفل التطبيق بالبصمة',bioOn:'مفعّل',bioOff:'غير مفعّل',enable:'تفعيل',disable:'إيقاف',saved:'تم حفظ التنبيه ✅',err:'حدث خطأ، حاول مرة أخرى',note:'يُفحص السعر كل 5 دقائق ويصلك إشعار عند تحقق الشرط.'}
+:{inbox:'Notifications',alerts:'Price alerts',security:'Security',empty:'No notifications yet',add:'Add alert',above:'Above',below:'Below',price:'Target price (USDT)',del:'Delete',noalerts:'No active alerts',bio:'Fingerprint app lock',bioOn:'On',bioOff:'Off',enable:'Enable',disable:'Disable',saved:'Alert saved ✅',err:'Something went wrong, try again',note:'Prices are checked every 5 minutes; you get a push when your condition is met.'};
+function deviceId(){
+ try{if(window.AndroidBridge&&AndroidBridge.getDeviceId){var d=AndroidBridge.getDeviceId();if(d)return d;}}catch(e){}
+ try{var k='vx_device_id',v=localStorage.getItem(k);if(!v){v='web-'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem(k,v);}return v;}catch(e){return '';}
+}
+function email(){try{var v=localStorage.getItem('ks_local_session_v1')||'';return v.indexOf('@')>0?v:'';}catch(e){return '';}}
+function api(payload){
+ payload.deviceId=deviceId();payload.email=email();payload.lang=ar?'ar':'en';
+ return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)}).then(function(r){return r.json();});
+}
+var css='#vxPanel{position:fixed;inset:0;z-index:99991;background:rgba(4,2,10,.72);display:none;align-items:flex-end;justify-content:center}'
++'#vxCard{background:#0d0718;color:#f4f1ff;width:100%;max-width:520px;max-height:86vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px;border-top:1px solid rgba(167,139,250,.4);font-family:inherit}'
++'#vxCard h3{margin:0 0 14px;font-size:20px}.vxTabs{display:flex;gap:8px;margin-bottom:16px}'
++'.vxTabs button{flex:1;padding:10px;border-radius:12px;border:1px solid rgba(167,139,250,.35);background:transparent;color:#cfc6ea;cursor:pointer}'
++'.vxTabs button.on{background:linear-gradient(90deg,#7c3aed,#a855f7);color:#fff;border-color:transparent}'
++'.vxItem{padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.08)}.vxItem b{display:block;margin-bottom:4px}.vxItem small{color:#9d93bd}'
++'#vxCard select,#vxCard input{width:100%;padding:12px;margin:6px 0;border-radius:12px;border:1px solid rgba(167,139,250,.35);background:#17102a;color:#fff;box-sizing:border-box}'
++'.vxBtn{width:100%;padding:13px;border:0;border-radius:14px;background:linear-gradient(90deg,#7c3aed,#a855f7);color:#fff;font-weight:700;cursor:pointer;margin-top:8px}'
++'.vxRow{display:flex;justify-content:space-between;align-items:center;gap:10px}.vxDel{background:none;border:0;color:#f87171;cursor:pointer}';
+var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+var panel=document.createElement('div');panel.id='vxPanel';
+panel.innerHTML='<div id="vxCard" dir="'+(ar?'rtl':'ltr')+'"><h3>VeloXCore</h3>'
++'<div class="vxTabs"><button data-t="inbox" class="on">'+T.inbox+'</button><button data-t="alerts">'+T.alerts+'</button><button data-t="security">'+T.security+'</button></div>'
++'<div id="vxBody"></div></div>';
+document.body.appendChild(panel);
+var body=panel.querySelector('#vxBody');
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function showInbox(){
+ body.innerHTML='<div class="vxItem">…</div>';
+ api({action:'listInbox'}).then(function(r){
+  var items=(r&&r.items)||[];
+  body.innerHTML=items.length?items.map(function(i){
+   return '<div class="vxItem"><b>'+esc(i.title)+'</b><div>'+esc(i.body)+'</div><small>'+esc(String(i.createdAt||'').replace('T',' ').slice(0,16))+'</small></div>';
+  }).join(''):'<div class="vxItem">'+T.empty+'</div>';
+ }).catch(function(){body.innerHTML='<div class="vxItem">'+T.err+'</div>';});
+}
+function showAlerts(){
+ var syms=['BTC','ETH','BNB','SOL','XRP','DOGE','ADA','LTC'];
+ body.innerHTML='<select id="vxSym">'+syms.map(function(s){return '<option>'+s+'</option>';}).join('')+'</select>'
+ +'<select id="vxCond"><option value="above">'+T.above+'</option><option value="below">'+T.below+'</option></select>'
+ +'<input id="vxTarget" type="number" step="any" min="0" placeholder="'+T.price+'">'
+ +'<button class="vxBtn" id="vxAdd">'+T.add+'</button><small style="color:#9d93bd">'+T.note+'</small><div id="vxList"></div>';
+ body.querySelector('#vxAdd').onclick=function(){
+  var target=parseFloat(body.querySelector('#vxTarget').value);
+  if(!target||target<=0)return;
+  api({action:'createPriceAlert',symbol:body.querySelector('#vxSym').value,condition:body.querySelector('#vxCond').value,target:target})
+   .then(function(r){if(r&&r.ok){alert(T.saved);showAlerts();}else alert(T.err);})
+   .catch(function(){alert(T.err);});
+ };
+ api({action:'listPriceAlerts'}).then(function(r){
+  var list=body.querySelector('#vxList');if(!list)return;
+  var alerts=(r&&r.alerts)||[];
+  list.innerHTML=alerts.length?alerts.map(function(a){
+   return '<div class="vxItem vxRow"><span><b>'+esc(a.symbol)+'</b> '+(a.condition==='above'?T.above:T.below)+' '+esc(a.target)+' USDT</span><button class="vxDel" data-id="'+esc(a.id)+'">'+T.del+'</button></div>';
+  }).join(''):'<div class="vxItem">'+T.noalerts+'</div>';
+  list.querySelectorAll('.vxDel').forEach(function(b){b.onclick=function(){
+   api({action:'deletePriceAlert',id:b.getAttribute('data-id')}).then(showAlerts);
+  };});
+ }).catch(function(){});
+}
+function showSecurity(){
+ var has=false,on=false;
+ try{has=!!(window.AndroidBridge&&AndroidBridge.biometricAvailable&&AndroidBridge.biometricAvailable());
+     on=has&&AndroidBridge.isBiometricLockEnabled();}catch(e){}
+ if(!has){body.innerHTML='<div class="vxItem">'+T.bio+': —</div>';return;}
+ body.innerHTML='<div class="vxItem vxRow"><span><b>'+T.bio+'</b><small>'+(on?T.bioOn:T.bioOff)+'</small></span>'
+ +'<button class="vxBtn" style="width:auto;padding:10px 22px" id="vxBio">'+(on?T.disable:T.enable)+'</button></div>';
+ body.querySelector('#vxBio').onclick=function(){try{AndroidBridge.setBiometricLock(!on);}catch(e){}};
+ window.__vxBiometricResult=function(){showSecurity();};
+}
+var views={inbox:showInbox,alerts:showAlerts,security:showSecurity};
+panel.querySelectorAll('.vxTabs button').forEach(function(b){b.onclick=function(){
+ panel.querySelectorAll('.vxTabs button').forEach(function(x){x.classList.remove('on');});
+ b.classList.add('on');views[b.getAttribute('data-t')]();
+};});
+function openPanel(){panel.style.display='flex';showInbox();}
+window.__vxOpenNotifications=openPanel;
+// Use the existing header bell (top-right) instead of a floating button.
+document.addEventListener('click',function(e){
+ try{
+  var t=e.target;
+  if(!t||!t.closest||t.closest('#vxPanel'))return;
+  var btn=t.closest('button,[role="button"],a');
+  if(!btn)return;
+  var label=((btn.getAttribute('aria-label')||'')+' '+(btn.getAttribute('title')||'')).trim();
+  var isBell=/^(notifications?|الإشعارات|اشعارات)(\s+(notifications?|الإشعارات|اشعارات))*$/i.test(label);
+  if(!isBell){
+   var svg=btn.querySelector&&btn.querySelector('svg');
+   var d=svg?svg.innerHTML:'';
+   // Lucide bell icon path used by the header button
+   isBell=d.indexOf('M10.268 21')>=0&&d.indexOf('M3.262 15.326')>=0;
+  }
+  if(!isBell)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  openPanel();
+ }catch(err){}
+},true);
+panel.onclick=function(e){if(e.target===panel)panel.style.display='none';};
+}catch(e){}
+})();
+</script>
+
 </body>
 </html>
