@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>VeloXCore - إرسال إشعار</title>
+<style>
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+  body { margin: 0; background: #f4f4f6; color: #17171c; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { font-size: 22px; margin: 8px 0 4px; }
+  .sub { color: #6b6b76; font-size: 14px; margin-bottom: 18px; }
+  .card { background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 8px 30px rgba(0,0,0,.06); margin-bottom: 14px; }
+  label { display: block; font-weight: 700; font-size: 14px; margin: 12px 0 6px; }
+  input[type=text], input[type=password], textarea {
+    width: 100%; padding: 12px 14px; border: 1px solid #dddde3; border-radius: 12px;
+    font-size: 16px; background: #fbfbfc; }
+  textarea { min-height: 90px; resize: vertical; }
+  .seg { display: flex; background: #ececf0; border-radius: 999px; padding: 4px; margin-top: 6px; }
+  .seg button { flex: 1; border: 0; background: transparent; padding: 10px; border-radius: 999px;
+    font-size: 15px; font-weight: 700; color: #55555f; cursor: pointer; }
+  .seg button.active { background: #17171c; color: #fff; }
+  .users { max-height: 240px; overflow: auto; border: 1px solid #e4e4ea; border-radius: 12px; padding: 8px; }
+  .users label { display: flex; gap: 8px; align-items: center; font-weight: 500; margin: 6px 2px; }
+  .send { width: 100%; border: 0; background: #17171c; color: #fff; padding: 15px;
+    border-radius: 999px; font-size: 17px; font-weight: 800; cursor: pointer; margin-top: 16px; }
+  .send:disabled { opacity: .5; }
+  .msg { margin-top: 12px; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .ok { color: #137333; } .err { color: #b3261e; }
+  .hint { font-size: 12.5px; color: #8a8a94; margin-top: 6px; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>إرسال إشعار VeloXCore</h1>
+  <div class="sub">صفحة إدارة خاصة. لا تشارك رابطها ولا كلمة السر مع أحد.</div>
+
+  <div class="card">
+    <label for="key">كلمة سر الإدارة</label>
+    <input type="password" id="key" autocomplete="current-password" placeholder="ADMIN_KEY">
+    <div class="hint">هي نفس الكلمة التي وضعتها في Script Properties باسم ADMIN_KEY. تبقى في متصفحك فقط أثناء الجلسة.</div>
+    <button class="send" id="loadUsers" type="button">تحميل قائمة المستخدمين</button>
+    <div class="msg" id="loadMsg"></div>
+  </div>
+
+  <div class="card">
+    <label>الإرسال إلى</label>
+    <div class="seg">
+      <button type="button" id="targetAll" class="active">الكل</button>
+      <button type="button" id="targetUsers">أشخاص محددون</button>
+    </div>
+    <div id="usersBox" style="display:none">
+      <label>اختر المستخدمين</label>
+      <div class="users" id="users"></div>
+    </div>
+
+    <label for="title">عنوان الإشعار</label>
+    <input type="text" id="title" placeholder="مثال: تحديث جديد">
+    <label for="body">نص الإشعار</label>
+    <textarea id="body" placeholder="اكتب نص الإشعار هنا"></textarea>
+
+    <button class="send" id="send" type="button">إرسال الإشعار</button>
+    <div class="msg" id="sendMsg"></div>
+  </div>
+</div>
+
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbwHJUtkJZulUHxkjYD23Vq72dwPWFitbbTBQ5IadID3RZOsu0s8l3TKbxvNinrjhroq/exec';
+var target = 'all';
+var keyInput = document.getElementById('key');
+keyInput.value = sessionStorage.getItem('vx_admin_key') || '';
+
+function setTarget(t) {
+  target = t;
+  document.getElementById('targetAll').classList.toggle('active', t === 'all');
+  document.getElementById('targetUsers').classList.toggle('active', t === 'users');
+  document.getElementById('usersBox').style.display = t === 'users' ? 'block' : 'none';
+}
+document.getElementById('targetAll').onclick = function () { setTarget('all'); };
+document.getElementById('targetUsers').onclick = function () { setTarget('users'); };
+
+function callApi(payload) {
+  payload.adminKey = keyInput.value.trim();
+  sessionStorage.setItem('vx_admin_key', payload.adminKey);
+  return fetch(API, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  }).then(function (r) { return r.json(); });
+}
+
+function show(id, text, ok) {
+  var el = document.getElementById(id);
+  el.textContent = text;
+  el.className = 'msg ' + (ok ? 'ok' : 'err');
+}
+
+document.getElementById('loadUsers').onclick = function () {
+  if (!keyInput.value.trim()) { show('loadMsg', 'اكتب كلمة سر الإدارة أولاً.', false); return; }
+  show('loadMsg', 'جارٍ التحميل…', true);
+  callApi({ action: 'adminListPushUsers' }).then(function (res) {
+    if (!res.ok) { show('loadMsg', 'فشل: ' + (res.error || 'غير معروف') + '\nتأكد من كلمة السر ومن نشر كود Apps Script.', false); return; }
+    var box = document.getElementById('users');
+    box.innerHTML = '';
+    (res.users || []).forEach(function (u) {
+      var label = document.createElement('label');
+      var cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.value = u.email || '';
+      label.appendChild(cb);
+      label.appendChild(document.createTextNode(u.email || u.uid || 'مستخدم'));
+      box.appendChild(label);
+    });
+    show('loadMsg', 'تم تحميل ' + (res.users || []).length + ' مستخدم لديهم أجهزة مسجلة للإشعارات.', true);
+  }).catch(function (e) { show('loadMsg', 'خطأ بالاتصال: ' + e.message, false); });
+};
+
+document.getElementById('send').onclick = function () {
+  var title = document.getElementById('title').value.trim();
+  var body = document.getElementById('body').value.trim();
+  if (!keyInput.value.trim()) { show('sendMsg', 'اكتب كلمة سر الإدارة أولاً.', false); return; }
+  if (!title && !body) { show('sendMsg', 'اكتب عنواناً أو نصاً للإشعار.', false); return; }
+  var emails = [];
+  if (target === 'users') {
+    document.querySelectorAll('#users input[type=checkbox]:checked').forEach(function (cb) {
+      if (cb.value) emails.push(cb.value);
+    });
+    if (!emails.length) { show('sendMsg', 'اختر مستخدماً واحداً على الأقل (حمّل القائمة أولاً).', false); return; }
+  }
+  var btn = document.getElementById('send');
+  btn.disabled = true;
+  show('sendMsg', 'جارٍ الإرسال…', true);
+  callApi({ action: 'adminSendPush', title: title, body: body, target: target, emails: emails })
+    .then(function (res) {
+      btn.disabled = false;
+      if (res.ok) show('sendMsg', 'تم الإرسال بنجاح ✅', true);
+      else show('sendMsg', 'فشل الإرسال: ' + (res.error || JSON.stringify(res.errors || res)), false);
+    })
+    .catch(function (e) { btn.disabled = false; show('sendMsg', 'خطأ بالاتصال: ' + e.message, false); });
+};
+</script>
+</body>
+</html>
