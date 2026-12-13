@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "893468995210",
+    "project_id": "veloxcore",
+    "storage_bucket": "veloxcore.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:893468995210:android:bc06dd5ce8907868b28773",
+        "android_client_info": {
+          "package_name": "com.ahmad.veloxcore"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "893468995210-m4rm6gj0vj1f4gjf97m6aar8e83ggoje.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDWAqyjhO_VfHjn--7c2kgkbE4yDyld2xY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "893468995210-m4rm6gj0vj1f4gjf97m6aar8e83ggoje.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
